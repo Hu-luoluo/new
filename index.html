@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>亨通专线物流系统</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+  .header h1 {
+    font-size: 42px;
+    color: #e94560;
+    font-weight: 800;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+  .header .subtitle {
+    color: #a0aec0;
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    max-width: 1200px;
+    width: 100%;
+  }
+  .card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 32px 24px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(233,69,96,0.4);
+    box-shadow: 0 20px 60px rgba(233,69,96,0.15);
+  }
+  .card .emoji {
+    font-size: 56px;
+    margin-bottom: 16px;
+    line-height: 1;
+  }
+  .card .title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+  }
+  .card .desc {
+    font-size: 14px;
+    color: #718096;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .card .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-super { background: rgba(233,69,96,0.2); color: #e94560; }
+  .badge-site  { background: rgba(72,199,142,0.2); color: #48c78e; }
+  .badge-user  { background: rgba(62,142,208,0.2); color: #3e8ed0; }
+  .badge-driver { background: rgba(255,203,80,0.2); color: #ffcb50; }
+  .footer {
+    margin-top: 50px;
+    color: #4a5568;
+    font-size: 13px;
+    text-align: center;
+  }
+  .footer span { color: #e94560; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🚛 亨通专线</h1>
+  <p class="subtitle">临沂 → 山东各县域 · 专线物流管理系统</p>
+</div>
+
+<div class="card-grid">
+  <a class="card" href="hengtong-admin.html" target="_blank">
+    <div class="emoji">🖥️</div>
+    <div class="title">管理后台</div>
+    <div class="desc">超级管理员后台 · 运单统计 · 活动配置 · 团购管理 · 站点管理 · 财务统计</div>
+    <span class="badge badge-super">超级管理员</span>
+  </a>
+
+  <a class="card" href="hengtong-site-miniapp.html" target="_blank">
+    <div class="emoji">🏪</div>
+    <div class="title">站点管理小程序</div>
+    <div class="desc">站点管理员手机端 · 运费划价 · 派车调度 · 用户管理 · 签到抽奖 · 扫码签收</div>
+    <span class="badge badge-site">站点管理员</span>
+  </a>
+
+  <a class="card" href="hengtong-miniapp.html" target="_blank">
+    <div class="emoji">📱</div>
+    <div class="title">发货用户小程序</div>
+    <div class="desc">发货用户手机端 · 下单发货 · 运单跟踪 · 团购买茶 · 签到抽奖 · 中奖榜单</div>
+    <span class="badge badge-user">发货用户</span>
+  </a>
+
+  <a class="card" href="hengtong-driver-miniapp.html" target="_blank">
+    <div class="emoji">🚚</div>
+    <div class="title">司机小程序</div>
+    <div class="desc">承运司机手机端 · 接单派送 · 运输跟踪 · 运费结算 · 站点通讯录</div>
+    <span class="badge badge-driver">承运司机</span>
+  </a>
+</div>
+
+<div class="footer">
+  亨通专线 v1.0 &nbsp;|&nbsp; 纯前端原型系统 &nbsp;|&nbsp; 数据存于 <span>localStorage</span> &nbsp;|&nbsp; 同一浏览器打开可共享数据
+</div>
+
+</body>
+</html>

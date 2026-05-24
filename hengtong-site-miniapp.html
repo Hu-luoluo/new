@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>亨通专线 - 站点管理</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f5f6fa; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px; }
+
+/* Phone frame */
+.phone { width: 375px; height: 780px; background: #fff; border-radius: 40px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.15); display: flex; flex-direction: column; position: relative; border: 8px solid #1a1a2e; }
+.status-bar { background: #1a2238; height: 44px; display: flex; align-items: flex-end; padding: 0 20px 8px; justify-content: space-between; flex-shrink: 0; }
+.status-bar span { color: rgba(255,255,255,0.9); font-size: 12px; }
+
+/* Screen */
+.screen { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; background: #f5f6fa; transition: transform 0.3s ease; }
+.page.hidden { transform: translateX(100%); pointer-events: none; }
+
+/* Header */
+.header { background: linear-gradient(135deg, #1a2238 0%, #2d3a5e 100%); padding: 16px 20px 20px; flex-shrink: 0; color: #fff; }
+.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.header-title { font-size: 18px; font-weight: 600; }
+.header-sub { font-size: 12px; color: rgba(255,255,255,0.6); }
+.header-station { background: rgba(59,130,246,0.3); padding: 4px 10px; border-radius: 12px; font-size: 12px; }
+
+/* Stats cards */
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; margin-top: -8px; margin-bottom: 12px; }
+.stat-card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.stat-label { font-size: 11px; color: #888; margin-bottom: 6px; }
+.stat-value { font-size: 22px; font-weight: 600; color: #1a1a2e; }
+.stat-change { font-size: 11px; margin-top: 4px; }
+.stat-change.up { color: #e8521a; }
+.stat-change.down { color: #16a34a; }
+
+/* Menu grid */
+.menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0 12px 12px; }
+.menu-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 4px; cursor: pointer; }
+.menu-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.menu-label { font-size: 11px; color: #555; font-weight: 500; text-align: center; }
+
+/* Section */
+.section-title { padding: 12px 16px 8px; font-size: 15px; font-weight: 500; color: #1a1a2e; display: flex; justify-content: space-between; align-items: center; }
+.section-more { font-size: 12px; color: #aaa; }
+
+/* Order list */
+.order-list { padding: 0 12px; }
+.order-card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.order-no { font-size: 12px; color: #888; font-family: monospace; }
+.order-status { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 10px; }
+.order-status.pending { background: #fffbeb; color: #d97706; }
+.order-status.transit { background: #eff6ff; color: #2563eb; }
+.order-status.arrived { background: #f0fdf4; color: #16a34a; }
+.order-status.done { background: #f5f5f5; color: #888; }
+.order-info { font-size: 13px; color: #333; margin-bottom: 4px; }
+.order-meta { font-size: 11px; color: #aaa; display: flex; gap: 12px; }
+
+/* User list */
+.user-list { padding: 0 12px; }
+.user-card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.user-avatar { width: 42px; height: 42px; border-radius: 50%; background: #e8521a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; flex-shrink: 0; }
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.user-phone { font-size: 12px; color: #888; }
+.user-status { font-size: 11px; padding: 3px 8px; border-radius: 10px; }
+.user-status.active { background: #f0fdf4; color: #16a34a; }
+.user-status.blacklisted { background: #fef2f2; color: #dc2626; }
+
+/* Bottom tab */
+.bottom-tab { display: flex; background: #fff; border-top: 1px solid #f0f0f0; padding: 8px 0; flex-shrink: 0; }
+.tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0; }
+.tab-icon { font-size: 22px; }
+.tab-label { font-size: 10px; color: #aaa; }
+.tab-item.active .tab-label { color: #e8521a; font-weight: 500; }
+
+/* Form */
+.form-section { background: #fff; border-radius: 12px; padding: 16px; margin: 0 12px 12px; }
+.form-section-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; color: #1a1a2e; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; }
+.field { margin-bottom: 12px; }
+.field label { font-size: 12px; color: #888; display: block; margin-bottom: 4px; }
+.field input, .field select { width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; background: #fff; }
+.field input:focus { border-color: #e8521a; }
+
+/* Buttons */
+.btn-primary { width: 100%; background: #e8521a; color: #fff; border: none; border-radius: 24px; padding: 14px; font-size: 16px; font-weight: 600; cursor: pointer; margin: 0 12px; flex-shrink: 0; }
+.btn-secondary { background: #fff; color: #e8521a; border: 1px solid #e8521a; border-radius: 24px; padding: 10px 20px; font-size: 14px; cursor: pointer; }
+
+/* Back btn */
+.back-btn { padding: 12px 16px; display: flex; align-items: center; gap: 8px; cursor: pointer; background: transparent; border: none; font-size: 16px; color: #333; }
+.page-subtitle { font-size: 16px; font-weight: 500; flex: 1; text-align: center; padding-right: 44px; }
+
+/* Badge */
+.badge { background: #e8521a; color: #fff; font-size: 10px; border-radius: 10px; padding: 1px 5px; }
+
+/* Scroll */
+.scroll-content { flex: 1; overflow-y: auto; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 40px 20px; color: #aaa; font-size: 14px; }
+
+/* Driver card */
+.driver-card { background: #fff; border-radius: 12px; padding: 14px; margin: 0 12px 10px; display: flex; align-items: center; gap: 12px; }
+.driver-avatar { width: 48px; height: 48px; border-radius: 50%; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.driver-info { flex: 1; }
+.driver-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.driver-car { font-size: 12px; color: #888; }
+.driver-status { font-size: 11px; padding: 3px 8px; border-radius: 10px; }
+.driver-status.idle { background: #f0fdf4; color: #16a34a; }
+.driver-status.busy { background: #fffbeb; color: #d97706; }
+
+/* Waybill card */
+.waybill-card { background: #fff; border-radius: 12px; padding: 14px; margin: 0 12px 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.waybill-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.waybill-no { font-size: 13px; font-weight: 500; color: #1a1a2e; }
+.waybill-count { font-size: 12px; color: #888; }
+.waybill-driver { font-size: 13px; color: #333; margin-bottom: 4px; }
+.waybill-time { font-size: 11px; color: #aaa; }
+
+/* Scan overlay */
+.scan-overlay { display:none; position:absolute; inset:0; background:#000; z-index:60; flex-direction:column; align-items:center; justify-content:center; }
+.scan-overlay.show { display:flex; }
+.scan-header { position:absolute; top:0; left:0; right:0; padding:52px 20px 16px; display:flex; align-items:center; justify-content:space-between; z-index:2; }
+.scan-header span { color:#fff; font-size:16px; }
+.scan-close { color:#fff !important; font-size:24px !important; cursor:pointer; background:rgba(255,255,255,0.15); width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:none; }
+.scan-body { display:flex; flex-direction:column; align-items:center; }
+.scan-frame { width:220px; height:220px; border:2px solid rgba(0,255,100,0.5); border-radius:12px; position:relative; margin-bottom:24px; }
+.scan-frame::before, .scan-frame::after, .scan-line::before, .scan-line::after {
+  content:''; position:absolute; width:24px; height:24px; border-color:#00ff64; border-style:solid; border-width:0;
+}
+.scan-frame::before { top:-2px; left:-2px; border-top-width:3px; border-left-width:3px; border-top-left-radius:12px; }
+.scan-frame::after { top:-2px; right:-2px; border-top-width:3px; border-right-width:3px; border-top-right-radius:12px; }
+.scan-line::before { bottom:-2px; left:-2px; border-bottom-width:3px; border-left-width:3px; border-bottom-left-radius:12px; }
+.scan-line::after { bottom:-2px; right:-2px; border-bottom-width:3px; border-right-width:3px; border-bottom-right-radius:12px; }
+.scan-line { position:absolute; left:8px; right:8px; height:2px; background:linear-gradient(90deg,transparent,#00ff64,transparent); box-shadow:0 0 8px #00ff64; animation:scanMove 2s ease-in-out infinite; }
+@keyframes scanMove { 0%,100%{top:10px} 50%{top:calc(100% - 12px)} }
+.scan-hint { color:rgba(255,255,255,0.7); font-size:13px; margin-bottom:20px; }
+.scan-btn { background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:24px; padding:10px 28px; font-size:14px; cursor:pointer; }
+.scan-result-modal { display:none; position:absolute; inset:0; background:rgba(0,0,0,0.6); z-index:70; align-items:center; justify-content:center; }
+.scan-result-modal.show { display:flex; }
+.scan-result-card { background:#fff; border-radius:16px; width:85%; max-width:320px; padding:24px 20px; text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>19:41</span>
+    <span>亨通专线 · 站点管理</span>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- Screen -->
+  <div class="screen">
+
+    <!-- ===== HOME PAGE (站点管理首页) ===== -->
+    <div class="page" id="site-page-home">
+      <div class="header">
+        <div class="header-top">
+          <div>
+            <div class="header-title">站点管理后台</div>
+            <div class="header-sub">亨通专线 · 临沂 → 各县域</div>
+          </div>
+          <div class="header-station" id="stationName">费县站</div>
+        </div>
+      </div>
+
+      <div class="scroll-content">
+        <!-- 总站通知 -->
+        <div class="section-title" style="padding-top:14px;display:flex;justify-content:space-between;align-items:center">
+          <span>📢 总站通知</span>
+          <span id="hqNoticesMore" style="font-size:12px;color:#e8521a;cursor:pointer;display:none" onclick="toggleHqNotices(true)">显示更多 ›</span>
+        </div>
+        <div style="padding:0 12px;margin-bottom:4px" id="hqNotices">
+          <!-- JS渲染 -->
+        </div>
+
+        <!-- 待办提醒 -->
+        <div class="section-title" style="padding-top:14px;display:flex;justify-content:space-between;align-items:center">
+          <span>待办提醒</span>
+          <span id="todoRemindersMore" style="font-size:12px;color:#e8521a;cursor:pointer;display:none" onclick="toggleTodoReminders(true)">显示更多 ›</span>
+        </div>
+        <div style="padding:0 12px;margin-bottom:4px" id="todoReminders">
+          <!-- JS渲染 -->
+        </div>
+
+        <!-- Quick actions -->
+        <div class="section-title">快捷操作</div>
+        <div class="menu-grid">
+          <div class="menu-item" onclick="gotoSitePage('site-page-receive')">
+            <div class="menu-icon" style="background:#fef3ee">📝</div>
+            <div class="menu-label">收货制单</div>
+          </div>
+          <div class="menu-item" onclick="gotoSitePage('site-page-price')">
+            <div class="menu-icon" style="background:#fff0e6">✏️</div>
+            <div class="menu-label">运费划价</div>
+          </div>
+          <div class="menu-item" onclick="gotoSitePage('site-page-waybill')">
+            <div class="menu-icon" style="background:#eff6ff">📋</div>
+            <div class="menu-label">制随车单</div>
+          </div>
+          <div class="menu-item" onclick="gotoSitePage('site-page-dispatch')">
+            <div class="menu-icon" style="background:#f0fdf4">🚛</div>
+            <div class="menu-label">派车接车</div>
+          </div>
+          <div class="menu-item" onclick="gotoSitePage('site-page-users')">
+            <div class="menu-icon" style="background:#f5f3ff">👥</div>
+            <div class="menu-label">用户管理</div>
+          </div>
+          <div class="menu-item" onclick="gotoSitePage('site-page-orders')">
+            <div class="menu-icon" style="background:#fffbeb">📦</div>
+            <div class="menu-label">运单管理</div>
+          </div>
+          <div class="menu-item" onclick="gotoSitePage('site-page-drivers')">
+            <div class="menu-icon" style="background:#eff6ff">🚚</div>
+            <div class="menu-label">司机管理</div>
+          </div>
+          <div class="menu-item" onclick="gotoSitePage('site-page-finance')">
+            <div class="menu-icon" style="background:#fef3ee">💰</div>
+            <div class="menu-label">财务管理</div>
+          </div>
+        </div>
+
+        <div style="height:80px"></div>
+      </div>
+
+      <!-- Bottom Tab -->
+      <div class="bottom-tab">
+        <div class="tab-item active" onclick="gotoSitePage('site-page-home')">
+          <span class="tab-icon">🏠</span>
+          <span class="tab-label">首页</span>
+        </div>
+        <div class="tab-item" onclick="siteScanCode()">
+          <span class="tab-icon">📷</span>
+          <span class="tab-label">扫码</span>
+        </div>
+        <div class="tab-item" onclick="gotoSitePage('site-page-mine')">
+          <span class="tab-icon">👤</span>
+          <span class="tab-label">我的</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RECEIVE PAGE (收货制单) ===== -->
+    <div class="page hidden" id="site-page-receive">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goSiteBack()">‹</button>
+        <span class="page-subtitle">收货制单</span>
+      </div>
+      <div class="scroll-content">
+        <div style="padding:16px 12px">
+          <div class="form-section">
+            <div class="form-section-title">发货信息</div>
+            <div class="field">
+              <label>发货方姓名 *</label>
+              <input type="text" placeholder="请输入发货方姓名" id="recvName">
+            </div>
+            <div class="field">
+              <label>发货方电话 *</label>
+              <input type="tel" placeholder="手机号" id="recvPhone">
+            </div>
+            <div class="field">
+              <label>始发站点</label>
+              <input type="text" value="费县站" readonly id="recvOrigin">
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">收货信息</div>
+            <div class="field">
+              <label>收货方姓名 *</label>
+              <input type="text" placeholder="请输入收货方姓名" id="recvDestName">
+            </div>
+            <div class="field">
+              <label>收货方电话 *</label>
+              <input type="tel" placeholder="手机号" id="recvDestPhone">
+            </div>
+            <div class="field">
+              <label>目的站点 *</label>
+              <select id="recvDestStation">
+                <option value="">-- 选择目的站点 --</option>
+                <option value="费县站" selected>费县站</option>
+                <option value="平邑站">平邑站</option>
+                <option value="蒙阴站">蒙阴站</option>
+                <option value="沂水站">沂水站</option>
+                <option value="莒南站">莒南站</option>
+                <option value="郯城站">郯城站</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">货物信息</div>
+            <div class="field">
+              <label>货物名称 *</label>
+              <input type="text" placeholder="品类描述" id="recvGoods">
+            </div>
+            <div class="field">
+              <label>件数 *</label>
+              <input type="number" placeholder="0" id="recvQty">
+            </div>
+            <div class="field">
+              <label>重量(kg)</label>
+              <input type="number" placeholder="0.0" step="0.1" id="recvWeight">
+            </div>
+            <div class="field">
+              <label>运费(元)</label>
+              <input type="number" placeholder="0.00" step="0.01" id="recvFee">
+            </div>
+            <div class="field">
+              <label>付款方式</label>
+              <select id="recvPayType">
+                <option value="到付">到付</option>
+                <option value="预付">预付</option>
+                <option value="月结">月结</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>备注</label>
+              <input type="text" placeholder="易碎/贵重等特殊说明" id="recvRemark">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:12px 16px;background:#fff;border-top:1px solid #f0f0f0">
+        <button class="btn-primary" onclick="submitReceiveOrder()">确认制单</button>
+      </div>
+    </div>
+
+    <!-- ===== WAYBILL PAGE (制随车单) ===== -->
+    <div class="page hidden" id="site-page-waybill">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goSiteBack()">‹</button>
+        <span class="page-subtitle">制随车单</span>
+        <span style="flex:1"></span>
+        <button class="btn-secondary" onclick="printWaybill()" style="margin-right:16px;font-size:12px;padding:6px 12px">打印随车单</button>
+      </div>
+      <div class="scroll-content">
+        <div style="padding:12px">
+          <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:500;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+              <span>未发车运单 (<span id="pendingCount">3</span>)</span>
+              <button class="btn-secondary" onclick="selectAllOrders()" style="font-size:11px;padding:4px 10px">全选</button>
+            </div>
+            <div id="pendingOrderList">
+              <!-- JS渲染 -->
+            </div>
+          </div>
+
+          <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:500;margin-bottom:12px">选择司机</div>
+            <div class="field" style="margin-bottom:16px">
+              <select id="waybillDriver" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px">
+                <option value="">-- 请选择司机 --</option>
+                <option value="王大庆">王大庆（鲁Q12345）</option>
+                <option value="刘建国">刘建国（鲁Q23456）</option>
+                <option value="张富贵">张富贵（鲁Q34567）</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="makeWaybill()" style="width:100%">生成随车单</button>
+          </div>
+
+          <div style="font-size:14px;font-weight:500;padding:0 4px;margin-bottom:8px">历史随车单</div>
+          <div id="waybillHistory">
+            <!-- JS渲染 -->
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== DISPATCH PAGE (派车接车) ===== -->
+    <div class="page hidden" id="site-page-dispatch">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goSiteBack()">‹</button>
+        <span class="page-subtitle">派车接车</span>
+      </div>
+      <div class="scroll-content">
+        <div style="padding:12px">
+          <div style="background:linear-gradient(135deg,#1a2238,#2d3a5e);border-radius:14px;padding:16px;color:#fff;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:500;margin-bottom:12px">待发车 (<span id="dispatchPending">2</span>)</div>
+            <div id="dispatchList">
+              <!-- JS渲染 -->
+            </div>
+          </div>
+
+          <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:500;margin-bottom:12px">派车操作</div>
+            <div class="field" style="margin-bottom:12px">
+              <label style="color:#666">选择随车单</label>
+              <select id="dispatchWaybill" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px">
+                <option value="">-- 请选择随车单 --</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:16px">
+              <label style="color:#666">司机</label>
+              <input type="text" readonly id="dispatchDriver" style="background:#f5f5f5">
+            </div>
+            <button class="btn-primary" onclick="doDispatch()" style="width:100%">确认派车</button>
+          </div>
+
+          <div style="font-size:14px;font-weight:500;padding:0 4px;margin-bottom:8px">运输中</div>
+          <div id="dispatchingList">
+            <!-- JS渲染 -->
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== USERS PAGE (用户管理) ===== -->
+    <div class="page hidden" id="site-page-users">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goSiteBack()">‹</button>
+        <span class="page-subtitle">用户管理</span>
+        <span style="flex:1"></span>
+        <span style="font-size:12px;color:#888;margin-right:16px">共 <span id="userCount">0</span> 人</span>
+      </div>
+      <div style="background:#fff;padding:8px 12px;border-bottom:1px solid #f0f0f0">
+        <input style="width:100%;padding:10px 14px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px" placeholder="搜索用户姓名/电话" id="userSearch" oninput="filterUsers()">
+      </div>
+      <div class="scroll-content">
+        <div class="user-list" id="userList">
+          <!-- JS渲染 -->
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== ORDERS PAGE (运单管理) ===== -->
+    <div class="page hidden" id="site-page-orders">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goSiteBack()">‹</button>
+        <span class="page-subtitle">运单管理</span>
+        <span style="flex:1"></span>
+        <div style="display:flex;gap:8px;margin-right:16px">
+          <button class="btn-secondary" onclick="filterOrders('all')" style="font-size:11px;padding:4px 10px" id="orderFilterAll">全部</button>
+          <button class="btn-secondary" onclick="filterOrders('pending')" style="font-size:11px;padding:4px 10px">待发</button>
+          <button class="btn-secondary" onclick="filterOrders('transit')" style="font-size:11px;padding:4px 10px">运输中</button>
+        </div>
+      </div>
+      <div class="scroll-content">
+        <div class="order-list" id="orderList">
+          <!-- JS渲染 -->
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== DRIVERS PAGE (司机管理) ===== -->
+    <div class="page hidden" id="site-page-drivers">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goSiteBack()">‹</button>
+        <span class="page-subtitle">司机管理</span>
+        <span style="flex:1"></span>
+        <button class="btn-secondary" onclick="addDriver()" style="font-size:12px;padding:6px 12px;margin-right:16px">+ 添加司机</button>
+      </div>
+      <div class="scroll-content">
+        <div style="padding:12px">
+          <div id="driverList">
+            <!-- JS渲染 -->
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== FINANCE PAGE (财务管理) ===== -->
+    <div class="page hidden" id="site-page-finance">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goSiteBack()">‹</button>
+        <span class="page-subtitle">财务管理</span>
+      </div>
+      <div class="scroll-content">
+        <div style="padding:12px">
+          <div class="stat-row" style="margin-top:0">
+            <div class="stat-card">
+              <div class="stat-label">今日营收</div>
+              <div class="stat-value" style="color:#e8521a">¥680</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">本月营收</div>
+              <div class="stat-value" style="color:#16a34a">¥8,420</div>
+            </div>
+          </div>
+
+          <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:500;margin-bottom:12px">收支明细</div>
+            <div id="financeList">
+              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f8f8f8;font-size:13px">
+                <span style="color:#888">HT000151 运费</span>
+                <span style="color:#16a34a;font-weight:500">+¥120.00</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f8f8f8;font-size:13px">
+                <span style="color:#888">HT000148 运费</span>
+                <span style="color:#16a34a;font-weight:500">+¥85.00</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f8f8f8;font-size:13px">
+                <span style="color:#888">司机王大庆 结算</span>
+                <span style="color:#e8521a;font-weight:500">-¥200.00</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:13px">
+                <span style="color:#888">HT000132 运费</span>
+                <span style="color:#16a34a;font-weight:500">+¥95.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== MINE PAGE (我的) ===== -->
+    <div class="page hidden" id="site-page-mine">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goSiteBack()">‹</button>
+        <span class="page-subtitle">我的</span>
+      </div>
+      <div class="scroll-content">
+        <!-- 个人信息卡 -->
+        <div style="background:linear-gradient(135deg,#1a2238,#2d3a5e);padding:24px 20px 32px;color:#fff">
+          <div style="width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:10px">李</div>
+          <div style="font-size:18px;font-weight:600" id="mineProfileName">李明</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:4px" id="mineProfileRole">费县站 · 站点管理员</div>
+        </div>
+
+        <div style="margin-top:-12px;padding:0 12px">
+          <!-- 每日签到 & 每日抽奖 -->
+          <div style="background:#fff;border-radius:12px;overflow:hidden;margin-bottom:12px">
+            <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #f8f8f8;font-size:14px;cursor:pointer" onclick="gotoSitePage('site-page-checkin')">
+              <span style="font-size:18px">📅</span>
+              <span style="flex:1">每日签到</span>
+              <span style="color:#ccc">›</span>
+            </div>
+            <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;font-size:14px;cursor:pointer" onclick="gotoSitePage('site-page-lottery')">
+              <span style="font-size:18px">🎰</span>
+              <span style="flex:1">每日抽奖</span>
+              <span style="color:#ccc">›</span>
+            </div>
+          </div>
+
+          <!-- 各站点联系方式 -->
+          <div style="background:#fff;border-radius:12px;overflow:hidden;margin-bottom:12px">
+            <div style="padding:14px 16px;font-size:14px;font-weight:500;color:#1a1a2e;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
+              <span>📞 各站点联系方式</span>
+              <span style="font-size:12px;color:#aaa;cursor:pointer" id="contactToggle" onclick="toggleContactList()">展开 ›</span>
+            </div>
+            <div id="contactList" style="display:none">
+              <!-- JS渲染 -->
+            </div>
+          </div>
+
+          <!-- 联系上级 & 退出 -->
+          <div style="background:#fff;border-radius:12px;overflow:hidden;margin-bottom:12px">
+            <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #f8f8f8;font-size:14px;cursor:pointer" onclick="contactSuperior()">
+              <span style="font-size:18px">📞</span>
+              <span style="flex:1">联系上级</span>
+              <span style="color:#ccc">›</span>
+            </div>
+            <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;font-size:14px;cursor:pointer" onclick="doLogout()">
+              <span style="font-size:18px">🚪</span>
+              <span style="flex:1;color:#e8521a">退出登录</span>
+              <span style="color:#ccc">›</span>
+            </div>
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== CHECKIN PAGE (签到) ===== -->
+    <div class="page hidden" id="site-page-checkin">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goSiteBack()">‹</button>
+        <span class="page-subtitle">每日签到</span>
+      </div>
+      <div class="scroll-content">
+        <div style="padding:12px">
+
+          <!-- 签到统计 -->
+          <div class="stat-row" style="margin-top:0;margin-bottom:12px">
+            <div class="stat-card">
+              <div class="stat-label">今日签到人数</div>
+              <div class="stat-value" style="color:#e8521a">47</div>
+              <div class="stat-change up">↑ 4 较昨日</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">今日发放积分</div>
+              <div class="stat-value" style="color:#d97706">¥23.50</div>
+              <div class="stat-change up">↑ ¥2.00</div>
+            </div>
+          </div>
+
+          <!-- 签到规则配置 -->
+          <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:500;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f0f0f0">签到规则配置</div>
+            <div class="field">
+              <label>每次签到积分（元）</label>
+              <input type="number" value="0.5" step="0.1" id="checkinPoints">
+            </div>
+            <div class="field">
+              <label>中断后积分清零</label>
+              <select id="checkinClearOnBreak">
+                <option value="yes" selected>是（未使用积分全部清零）</option>
+                <option value="no">否</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>积分+余额最多抵扣运费比例（%）</label>
+              <input type="number" value="50" id="checkinDeductRatio">
+              <div style="font-size:11px;color:#888;margin-top:4px">其余必须微信支付</div>
+            </div>
+            <button style="width:100%;background:#1a2238;color:#fff;border:none;border-radius:20px;padding:11px;font-size:14px;font-weight:500;cursor:pointer;margin-top:4px" onclick="saveCheckinConfig()">保存配置</button>
+          </div>
+
+          <!-- 本站签到概况 -->
+          <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:500;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f0f0f0">本站签到概况（近7日）</div>
+            <div id="checkinTableWrap">
+              <!-- JS渲染 -->
+            </div>
+          </div>
+
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== LOTTERY PAGE (抽奖) ===== -->
+    <div class="page hidden" id="site-page-lottery">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goSiteBack()">‹</button>
+        <span class="page-subtitle">每日抽奖</span>
+      </div>
+      <div class="scroll-content">
+        <div style="padding:12px">
+
+          <!-- 抽奖统计 -->
+          <div class="stat-row" style="margin-top:0;margin-bottom:12px">
+            <div class="stat-card">
+              <div class="stat-label">今日中奖人次</div>
+              <div class="stat-value" style="color:#e8521a">3</div>
+              <div class="stat-change up">↑ 1 较昨日</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">今日免运费金额</div>
+              <div class="stat-value" style="color:#d97706">¥385</div>
+              <div class="stat-change up">↑ ¥85</div>
+            </div>
+          </div>
+
+          <!-- 抽奖规则配置 -->
+          <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:500;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f0f0f0">抽奖规则配置</div>
+            <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 12px;font-size:12px;color:#92400e;margin-bottom:12px;line-height:1.6">
+              💡 抽奖规则：当日订单付款后，用户可参与抽奖，中奖后将当日运费自动充值到余额。
+            </div>
+            <div class="field">
+              <label>中奖概率（%）</label>
+              <input type="number" value="10" id="lotteryRate">
+            </div>
+            <div class="field">
+              <label>每日每用户最多抽奖次数</label>
+              <input type="number" value="1" id="lotteryMaxTimes">
+            </div>
+            <div class="field">
+              <label>免运费中奖金额上限（元）</label>
+              <input type="number" value="200" id="lotteryMaxPrize">
+            </div>
+            <button style="width:100%;background:#1a2238;color:#fff;border:none;border-radius:20px;padding:11px;font-size:14px;font-weight:500;cursor:pointer;margin-top:4px" onclick="saveLotteryConfig()">保存配置</button>
+          </div>
+
+          <!-- 本站中奖记录 -->
+          <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:500;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f0f0f0">本站中奖记录</div>
+            <div id="lotteryRecordList">
+              <!-- JS渲染 -->
+            </div>
+          </div>
+
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== PRICE PAGE (运费划价) ===== -->
+    <div class="page hidden" id="site-page-price">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goSiteBack()">‹</button>
+        <span class="page-subtitle">运费划价</span>
+        <span style="flex:1"></span>
+        <span style="font-size:12px;color:#e8521a;margin-right:16px" id="priceCount">0 单待划价</span>
+      </div>
+      <div class="scroll-content" style="padding:12px">
+        <div id="priceOrderList">
+          <!-- JS渲染 -->
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== PRICE DETAIL MODAL ===== -->
+    <div id="priceModal" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:50;align-items:center;justify-content:center">
+      <div style="background:#fff;border-radius:16px;width:90%;max-width:340px;padding:24px 20px;position:relative">
+        <div style="font-size:16px;font-weight:600;margin-bottom:4px" id="priceModalTitle">运费划价</div>
+        <div style="font-size:12px;color:#888;margin-bottom:16px" id="priceModalSub">运单 <span id="priceModalWaybill"></span></div>
+        <div style="background:#f8f8f8;border-radius:10px;padding:12px;margin-bottom:16px;font-size:13px;line-height:1.8" id="priceModalInfo">
+          <!-- 订单摘要 -->
+        </div>
+        <div style="margin-bottom:16px">
+          <label style="font-size:12px;color:#888;display:block;margin-bottom:4px">填写运费（元）<span style="color:#e8521a">*</span></label>
+          <input type="number" id="priceInput" placeholder="0.00" step="0.01" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:18px;font-weight:600;outline:none;text-align:center">
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 12px;font-size:12px;color:#92400e;margin-bottom:16px;line-height:1.6">
+          ⚠️ 运费确认后将同步至「制随车单」模块，请仔细核对后提交。
+        </div>
+        <div style="display:flex;gap:10px">
+          <button onclick="closePriceModal()" style="flex:1;padding:12px;border:1px solid #e2e8f0;border-radius:24px;background:#fff;font-size:14px;cursor:pointer">取消</button>
+          <button onclick="confirmPrice()" style="flex:1;padding:12px;border:none;border-radius:24px;background:linear-gradient(135deg,#e8521a,#c23d10);color:#fff;font-size:14px;font-weight:600;cursor:pointer">确认划价</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCAN OVERLAY (扫码) ===== -->
+    <div class="scan-overlay" id="scanOverlay">
+      <div class="scan-header">
+        <span>扫一扫</span>
+        <button class="scan-close" onclick="closeSiteScan()">✕</button>
+      </div>
+      <div class="scan-body">
+        <div class="scan-frame">
+          <div class="scan-line"></div>
+        </div>
+        <div class="scan-hint">将条形码或二维码放入框内扫描</div>
+        <button class="scan-btn" onclick="simulateSiteScan()">模拟扫码</button>
+      </div>
+    </div>
+
+    <!-- ===== SCAN RESULT MODAL ===== -->
+    <div class="scan-result-modal" id="scanResultModal">
+      <div class="scan-result-card">
+        <div style="font-size:48px;margin-bottom:12px">📦</div>
+        <div style="font-size:16px;font-weight:600;margin-bottom:4px;color:#1a1a2e">扫描结果</div>
+        <div style="font-size:13px;color:#888;margin-bottom:16px">运单号：HT000151</div>
+        <div style="background:#f8f8f8;border-radius:10px;padding:14px;margin-bottom:16px;text-align:left;font-size:13px;line-height:2">
+          <div><b>收货人：</b>张明</div>
+          <div><b>目的站：</b>费县站</div>
+          <div><b>货物：</b>家具 × 3件</div>
+          <div><b>运费：</b>¥120.00</div>
+          <div><b>状态：</b><span style="color:#d97706">待发车</span></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button onclick="closeScanResult()" style="flex:1;padding:11px;border:1px solid #e2e8f0;border-radius:24px;background:#fff;font-size:14px;cursor:pointer">关闭</button>
+          <button onclick="closeScanResult();closeSiteScan();gotoSitePage('site-page-orders')" style="flex:1;padding:11px;border:none;border-radius:24px;background:linear-gradient(135deg,#e8521a,#c23d10);color:#fff;font-size:14px;font-weight:600;cursor:pointer">查看运单</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ===== 当前站点管理员信息 =====
+var currentSiteAdmin = {
+  name: '李明',
+  phone: '13800138001',
+  station: '费县站',
+  role: 'site'
+};
+
+// ===== 模拟数据 =====
+
+// 总站通知（超级管理员下发）
+var hqNotices = [
+  { id: 1, title: '关于端午节期间运费调整的通知', content: '各站点注意：端午节（5月31日-6月2日）期间，所有线路运费上浮10%，月结客户不变。请各站及时通知发货用户。', time: '2026-05-11 15:30', type: '重要', top: true },
+  { id: 2, title: '新增蒙山站点的通知', content: '经总公司研究决定，6月1日起正式开通蒙山站点，覆盖蒙山旅游区及周边乡镇。蒙山站负责人：周强，电话：138-0013-8010。', time: '2026-05-10 09:00', type: '公告', top: false },
+  { id: 3, title: '司机安全培训通知', content: '各站承运司机请于5月20日下午14:00前往临沂总部参加安全驾驶培训，内容含新交规解读、事故案例分析。请务必准时参加。', time: '2026-05-09 10:15', type: '重要', top: false },
+  { id: 4, title: '系统维护公告', content: '5月18日凌晨2:00-4:00进行系统升级维护，届时小程序和后台将暂时无法使用。请各站提前做好运单安排，避免影响发货。', time: '2026-05-08 16:00', type: '普通', top: false },
+  { id: 5, title: '5月团购活动上线通知', content: '5月团购活动已上线，本月主推绿茶和红茶两款产品，各站点请积极向发货用户推广。团购独立于运费，不参与积分抵扣。', time: '2026-05-06 08:30', type: '公告', top: false },
+];
+
+var siteUsers = [
+  { id: 1, name: '张明', phone: '137****1234', status: 'active', orderCount: 12, balance: 80 },
+  { id: 2, name: '王强', phone: '138****5678', status: 'active', orderCount: 8, balance: 45 },
+  { id: 3, name: '李芳', phone: '139****9012', status: 'active', orderCount: 5, balance: 30 },
+  { id: 4, name: '赵亮', phone: '136****3456', status: 'blacklisted', orderCount: 0, balance: 0 },
+  { id: 5, name: '刘娜', phone: '135****7890', status: 'active', orderCount: 15, balance: 120 },
+];
+
+var siteOrders = [
+  { id: 'HT000151', origin: '费县站', dest: '平邑站', goods: '家具×3件', fee: 120, status: 'pending', createTime: '05-10 08:30', payType: '到付' },
+  { id: 'HT000148', origin: '费县站', dest: '蒙阴站', goods: '建材×5件', fee: 85, status: 'transit', createTime: '05-09 14:20', payType: '预付' },
+  { id: 'HT000132', origin: '费县站', dest: '沂水站', goods: '食品×2件', fee: 95, status: 'arrived', createTime: '05-08 09:15', payType: '月结' },
+  { id: 'HT000128', origin: '费县站', dest: '莒南站', goods: '日用品×4件', fee: 68, status: 'done', createTime: '05-07 16:30', payType: '到付' },
+  { id: 'HT000120', origin: '费县站', dest: '郯城站', goods: '电子产品×1件', fee: 150, status: 'done', createTime: '05-06 11:00', payType: '预付' },
+];
+
+var siteDrivers = [
+  { id: 1, name: '王大庆', phone: '138****1111', carNo: '鲁Q12345', status: 'idle' },
+  { id: 2, name: '刘建国', phone: '138****2222', carNo: '鲁Q23456', status: 'busy' },
+  { id: 3, name: '张富贵', phone: '138****3333', carNo: '鲁Q34567', status: 'idle' },
+];
+
+var pendingOrders = [
+  { id: 'HT000151', goods: '家具×3件', dest: '平邑站', fee: 120 },
+  { id: 'HT000149', goods: '服装×2件', dest: '蒙阴站', fee: 65 },
+  { id: 'HT000146', goods: '五金×4件', dest: '沂水站', fee: 88 },
+];
+
+var waybillHistory = [
+  { id: 'WB00012', driver: '王大庆', carNo: '鲁Q12345', orderCount: 3, createTime: '05-10 07:30' },
+  { id: 'WB00011', driver: '刘建国', carNo: '鲁Q23456', orderCount: 5, createTime: '05-09 08:00' },
+];
+
+var dispatchingList = [
+  { id: 'WB00011', driver: '刘建国', carNo: '鲁Q23456', orderCount: 5, status: 'transit', departTime: '05-09 08:30' },
+];
+
+// ===== 页面导航 =====
+var sitePageStack = ['site-page-home'];
+
+function gotoSitePage(pageId) {
+  var current = sitePageStack[sitePageStack.length - 1];
+  if (current === pageId) return;
+  document.getElementById(current).classList.add('hidden');
+  document.getElementById(pageId).classList.remove('hidden');
+  sitePageStack.push(pageId);
+  updateSiteTabActive(pageId);
+  // 渲染对应页面数据
+  renderPageData(pageId);
+}
+
+function goSiteBack() {
+  if (sitePageStack.length <= 1) return;
+  var current = sitePageStack.pop();
+  document.getElementById(current).classList.add('hidden');
+  var prev = sitePageStack[sitePageStack.length - 1];
+  document.getElementById(prev).classList.remove('hidden');
+  updateSiteTabActive(prev);
+}
+
+function updateSiteTabActive(pageId) {
+  var tabs = document.querySelectorAll('.bottom-tab .tab-item');
+  tabs.forEach(function(tab) {
+    tab.classList.remove('active');
+    var onclick = tab.getAttribute('onclick') || '';
+    if (onclick.indexOf(pageId) !== -1) {
+      tab.classList.add('active');
+    }
+  });
+}
+
+// ===== 渲染页面数据 =====
+function renderPageData(pageId) {
+  switch(pageId) {
+    case 'site-page-home':
+      renderHqNotices();
+      renderTodoReminders();
+      break;
+    case 'site-page-users':
+      renderUserList();
+      break;
+    case 'site-page-orders':
+      renderOrderList();
+      break;
+    case 'site-page-drivers':
+      renderDriverList();
+      break;
+    case 'site-page-waybill':
+      renderPendingOrders();
+      renderWaybillHistory();
+      break;
+    case 'site-page-dispatch':
+      renderDispatchList();
+      renderDispatchingList();
+      break;
+    case 'site-page-price':
+      renderPriceOrders();
+      break;
+    case 'site-page-checkin':
+      renderCheckinTable();
+      break;
+    case 'site-page-lottery':
+      renderLotteryRecords();
+      break;
+    case 'site-page-mine':
+      renderContactList();
+      break;
+  }
+}
+
+// ===== 首页总站通知 =====
+function renderHqNotices() {
+  var el = document.getElementById('hqNotices');
+  var moreBtn = document.getElementById('hqNoticesMore');
+  if (!hqNotices || hqNotices.length === 0) {
+    el.innerHTML = '<div class="empty-state" style="padding:24px 20px;color:#aaa;font-size:13px;text-align:center">暂无通知 📪</div>';
+    moreBtn.style.display = 'none';
+    return;
+  }
+  var maxShow = 1;
+  var showAll = el.getAttribute('data-show-all') === 'true';
+  var list = showAll ? hqNotices : hqNotices.slice(0, maxShow);
+  var html = '';
+  list.forEach(function(n) {
+    var typeTextColor = n.type === '重要' ? '#dc2626' : n.type === '公告' ? '#2563eb' : '#888';
+    var typeBg = n.type === '重要' ? '#fef2f2' : n.type === '公告' ? '#eff6ff' : '#f5f5f5';
+    html += '<div onclick="showNoticeDetail(' + n.id + ')" style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.04);cursor:pointer;position:relative">' +
+      (n.top ? '<div style="position:absolute;top:0;left:12px;background:#e8521a;color:#fff;font-size:9px;padding:1px 6px;border-radius:0 0 6px 6px;font-weight:500">置顶</div>' : '') +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;padding-top:' + (n.top ? '10px' : '0') + '">' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-size:14px;font-weight:500;color:#1a1a2e;display:flex;align-items:center;gap:6px">' +
+            '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;max-width:200px">' + n.title + '</span>' +
+            '<span style="font-size:10px;color:' + typeTextColor + ';background:' + typeBg + ';padding:1px 6px;border-radius:8px;flex-shrink:0">' + n.type + '</span>' +
+          '</div>' +
+          '<div style="font-size:12px;color:#aaa;margin-top:4px">' + n.time + '</div>' +
+        '</div>' +
+        '<span style="color:#ccc;font-size:18px;flex-shrink:0;margin-left:8px;margin-top:2px">›</span>' +
+      '</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+  // 右上角显示更多按钮
+  if (showAll) {
+    moreBtn.style.display = 'inline';
+    moreBtn.textContent = '收起 ‹';
+    moreBtn.setAttribute('onclick', "toggleHqNotices(false)");
+  } else if (hqNotices.length > maxShow) {
+    moreBtn.style.display = 'inline';
+    moreBtn.textContent = '显示更多 ›';
+    moreBtn.setAttribute('onclick', "toggleHqNotices(true)");
+  } else {
+    moreBtn.style.display = 'none';
+  }
+}
+
+function toggleHqNotices(showAll) {
+  var el = document.getElementById('hqNotices');
+  el.setAttribute('data-show-all', showAll ? 'true' : 'false');
+  renderHqNotices();
+}
+
+function showNoticeDetail(id) {
+  var notice = null;
+  for (var i = 0; i < hqNotices.length; i++) {
+    if (hqNotices[i].id === id) { notice = hqNotices[i]; break; }
+  }
+  if (!notice) return;
+  var typeColor = notice.type === '重要' ? '#dc2626' : notice.type === '公告' ? '#2563eb' : '#888';
+  var typeBg = notice.type === '重要' ? '#fef2f2' : notice.type === '公告' ? '#eff6ff' : '#f5f5f5';
+  // 简单弹窗显示详情（也可后续做成独立页面）
+  alert(
+    '【' + notice.type + '】' + notice.title + '\n\n' +
+    notice.content + '\n\n' +
+    '发布时间：' + notice.time + '\n来源：超级管理员（临沂总部）'
+  );
+}
+
+// ===== 首页待办提醒 =====
+function renderTodoReminders() {
+  var el = document.getElementById('todoReminders');
+  var moreBtn = document.getElementById('todoRemindersMore');
+  // 检查待划价运单数
+  var allOrders = [];
+  try { allOrders = JSON.parse(localStorage.getItem('ht_quick_orders') || '[]'); } catch(e) { allOrders = []; }
+  var pendingPriceCount = allOrders.filter(function(o){ return o.status === '待划价'; }).length;
+
+  var todos = [];
+  // 返货划价提醒
+  if (pendingPriceCount > 0) {
+    todos.push({
+      icon: '✏️',
+      color: '#fff0e6',
+      title: '运费划价',
+      desc: '有 ' + pendingPriceCount + ' 单待划价，请及时处理',
+      urgent: true,
+      action: "gotoSitePage('site-page-price')"
+    });
+  }
+  // 团购发货提醒（模拟数据）
+  todos.push({
+    icon: '🛍️',
+    color: '#f0fdf4',
+    title: '团购发货',
+    desc: '有 2 笔团购订单待发货',
+    urgent: false,
+    action: "alert('团购发货功能即将开放')"
+  });
+  // 系统更新提醒
+  todos.push({
+    icon: '🔧',
+    color: '#f5f3ff',
+    title: '设备检查',
+    desc: '打印机耗材不足，请及时补充',
+    urgent: false,
+    action: "alert('设备检查功能即将开放')"
+  });
+
+  if (todos.length === 0) {
+    el.innerHTML = '<div class="empty-state" style="padding:24px 20px;color:#aaa;font-size:13px;text-align:center">暂无待办事项 ✅</div>';
+    moreBtn.style.display = 'none';
+    return;
+  }
+
+  var maxShow = 1;
+  var showAll = el.getAttribute('data-show-all') === 'true';
+  var list = showAll ? todos : todos.slice(0, maxShow);
+  var html = '';
+  list.forEach(function(t) {
+    html += '<div onclick="' + t.action + '" style="background:#fff;border-radius:12px;padding:14px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 4px rgba(0,0,0,0.04);cursor:pointer">' +
+      '<div style="width:44px;height:44px;border-radius:12px;background:' + t.color + ';display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">' + t.icon + '</div>' +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="font-size:14px;font-weight:500;color:#1a1a2e">' + t.title + (t.urgent ? ' <span style="background:#fef2f2;color:#dc2626;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px">待处理</span>' : '') + '</div>' +
+        '<div style="font-size:12px;color:#888;margin-top:2px">' + t.desc + '</div>' +
+      '</div>' +
+      '<span style="color:#ccc;font-size:18px">›</span>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+  // 右上角显示更多按钮
+  if (showAll) {
+    moreBtn.style.display = 'inline';
+    moreBtn.textContent = '收起 ‹';
+    moreBtn.setAttribute('onclick', "toggleTodoReminders(false)");
+  } else if (todos.length > maxShow) {
+    moreBtn.style.display = 'inline';
+    moreBtn.textContent = '显示更多 ›';
+    moreBtn.setAttribute('onclick', "toggleTodoReminders(true)");
+  } else {
+    moreBtn.style.display = 'none';
+  }
+}
+
+function toggleTodoReminders(showAll) {
+  var el = document.getElementById('todoReminders');
+  el.setAttribute('data-show-all', showAll ? 'true' : 'false');
+  renderTodoReminders();
+}
+
+// ===== 用户管理 =====
+function renderUserList() {
+  var el = document.getElementById('userList');
+  var countEl = document.getElementById('userCount');
+  countEl.textContent = siteUsers.length;
+  var html = '';
+  siteUsers.forEach(function(u) {
+    var statusClass = u.status === 'active' ? 'active' : 'blacklisted';
+    var statusText = u.status === 'active' ? '正常' : '已拉黑';
+    var firstChar = u.name.charAt(0);
+    html += '<div class="user-card">' +
+      '<div class="user-avatar">' + firstChar + '</div>' +
+      '<div class="user-info">' +
+        '<div class="user-name">' + u.name + ' <span style="font-size:12px;color:#888">' + u.phone + '</span></div>' +
+        '<div class="user-phone">运单：' + u.orderCount + ' 笔 · 余额：¥' + u.balance + '</div>' +
+      '</div>' +
+      '<div class="user-status ' + statusClass + '">' + statusText + '</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function filterUsers() {
+  var keyword = document.getElementById('userSearch').value.toLowerCase();
+  // 简化处理：实际应过滤siteUsers
+}
+
+// ===== 运单管理 =====
+function renderOrderList(filter) {
+  var el = document.getElementById('orderList');
+  var list = filter ? siteOrders.filter(function(o) { return o.status === filter; }) : siteOrders;
+  if (list.length === 0) {
+    el.innerHTML = '<div class="empty-state">暂无运单</div>';
+    return;
+  }
+  var html = '';
+  list.forEach(function(o) {
+    var statusText = { pending: '待发车', transit: '运输中', arrived: '已到达', done: '已完成' }[o.status] || o.status;
+    var statusClass = o.status;
+    html += '<div class="order-card">' +
+      '<div class="order-top">' +
+        '<span class="order-no">' + o.id + '</span>' +
+        '<span class="order-status ' + statusClass + '">' + statusText + '</span>' +
+      '</div>' +
+      '<div class="order-info">' + o.origin + ' → ' + o.dest + ' · ' + o.goods + '</div>' +
+      '<div class="order-meta"><span>¥' + o.fee + '</span><span>' + o.payType + '</span><span>' + o.createTime + '</span></div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function filterOrders(type) {
+  renderOrderList(type === 'all' ? '' : type);
+}
+
+// ===== 司机管理 =====
+function renderDriverList() {
+  var el = document.getElementById('driverList');
+  var html = '';
+  siteDrivers.forEach(function(d) {
+    var statusClass = d.status === 'idle' ? 'idle' : 'busy';
+    var statusText = d.status === 'idle' ? '空闲' : '运输中';
+    var firstChar = d.name.charAt(0);
+    html += '<div class="driver-card">' +
+      '<div class="driver-avatar">' + firstChar + '</div>' +
+      '<div class="driver-info">' +
+        '<div class="driver-name">' + d.name + ' · ' + d.carNo + '</div>' +
+        '<div class="driver-car">' + d.phone + '</div>' +
+      '</div>' +
+      '<div class="driver-status ' + statusClass + '">' + statusText + '</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+// ===== 制随车单 =====
+function renderPendingOrders() {
+  // 从 localStorage 读取已划价的运单（极速制单 + 运费划价确认后同步过来）
+  var stored = [];
+  try {
+    stored = JSON.parse(localStorage.getItem('ht_pending_orders') || '[]');
+  } catch(e) { stored = []; }
+  // 合并模拟数据（首次使用时）
+  var all = pendingOrders.concat(stored.filter(function(s) {
+    return !pendingOrders.some(function(p) { return p.id === s.id; });
+  }));
+
+  var el = document.getElementById('pendingOrderList');
+  var countEl = document.getElementById('pendingCount');
+  countEl.textContent = all.length;
+  if (all.length === 0) {
+    el.innerHTML = '<div class="empty-state">暂无待发车运单</div>';
+    return;
+  }
+  var html = '';
+  all.forEach(function(o) {
+    html += '<div style="display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #f8f8f8">' +
+      '<input type="checkbox" style="margin-right:10px" class="order-checkbox" value="' + o.id + '">' +
+      '<div style="flex:1;font-size:13px">' +
+        '<div style="font-weight:500">' + o.id + '</div>' +
+        '<div style="font-size:11px;color:#888">' + o.goods + ' · ' + (o.dest || '') + '</div>' +
+        (o.receiverName ? '<div style="font-size:11px;color:#888">收货：' + o.receiverName + ' ' + (o.receiverPhone || '') + '</div>' : '') +
+      '</div>' +
+      '<div style="font-size:14px;font-weight:500;color:#e8521a">¥' + (o.fee || '0.00') + '</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function renderWaybillHistory() {
+  var el = document.getElementById('waybillHistory');
+  var html = '';
+  waybillHistory.forEach(function(w) {
+    html += '<div class="waybill-card">' +
+      '<div class="waybill-header">' +
+        '<span class="waybill-no">' + w.id + '</span>' +
+        '<span class="waybill-count">' + w.orderCount + ' 单</span>' +
+      '</div>' +
+      '<div class="waybill-driver">司机：' + w.driver + '（' + w.carNo + '）</div>' +
+      '<div class="waybill-time">制单时间：' + w.createTime + '</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function selectAllOrders() {
+  var checkboxes = document.querySelectorAll('.order-checkbox');
+  var allChecked = Array.from(checkboxes).every(function(cb) { return cb.checked; });
+  checkboxes.forEach(function(cb) { cb.checked = !allChecked; });
+}
+
+function makeWaybill() {
+  var driver = document.getElementById('waybillDriver').value;
+  if (!driver) {
+    alert('请选择司机！');
+    return;
+  }
+  var selected = [];
+  var checkboxes = document.querySelectorAll('.order-checkbox:checked');
+  checkboxes.forEach(function(cb) { selected.push(cb.value); });
+  if (selected.length === 0) {
+    alert('请选择要制单的运单！');
+    return;
+  }
+  alert('随车单生成成功！\n司机：' + driver + '\n运单数量：' + selected.length + ' 单');
+  // 这里应该将选中的运单从pendingOrders移除，加入waybillHistory
+}
+
+function printWaybill() {
+  alert('随车单打印功能\n（实际应调用打印机或生成PDF）');
+}
+
+// ===== 派车接车 =====
+function renderDispatchList() {
+  var el = document.getElementById('dispatchList');
+  var pendingEl = document.getElementById('dispatchPending');
+  // 简化处理：显示waybillHistory中未发车的
+  var pending = waybillHistory.filter(function(w) { return true; }); // 假设都是待发车
+  pendingEl.textContent = pending.length;
+  var html = '';
+  pending.forEach(function(w) {
+    html += '<div style="background:rgba(255,255,255,0.1);border-radius:8px;padding:10px;margin-bottom:8px">' +
+      '<div style="font-size:13px;font-weight:500">' + w.id + ' · ' + w.driver + '</div>' +
+      '<div style="font-size:11px;opacity:0.7;margin-top:4px">' + w.carNo + ' · ' + w.orderCount + ' 单</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+
+  // 更新随车单选择下拉框
+  var select = document.getElementById('dispatchWaybill');
+  select.innerHTML = '<option value="">-- 请选择随车单 --</option>';
+  waybillHistory.forEach(function(w) {
+    select.innerHTML += '<option value="' + w.id + '">' + w.id + ' · ' + w.driver + '</option>';
+  });
+}
+
+function renderDispatchingList() {
+  var el = document.getElementById('dispatchingList');
+  if (dispatchingList.length === 0) {
+    el.innerHTML = '<div class="empty-state">暂无运输中的车辆</div>';
+    return;
+  }
+  var html = '';
+  dispatchingList.forEach(function(d) {
+    html += '<div class="waybill-card">' +
+      '<div class="waybill-header">' +
+        '<span class="waybill-no">' + d.id + '</span>' +
+        '<span class="order-status transit">运输中</span>' +
+      '</div>' +
+      '<div class="waybill-driver">司机：' + d.driver + '（' + d.carNo + '）</div>' +
+      '<div class="waybill-time">发车时间：' + d.departTime + ' · ' + d.orderCount + ' 单</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function doDispatch() {
+  var waybillId = document.getElementById('dispatchWaybill').value;
+  if (!waybillId) {
+    alert('请选择随车单！');
+    return;
+  }
+  alert('派车成功！\n随车单：' + waybillId + '\n车辆已出发，请关注运输轨迹。');
+}
+
+// ===== 收货制单 =====
+function submitReceiveOrder() {
+  var name = document.getElementById('recvName').value;
+  var phone = document.getElementById('recvPhone').value;
+  var destName = document.getElementById('recvDestName').value;
+  if (!name || !phone || !destName) {
+    alert('请填写必填项！');
+    return;
+  }
+  var orderId = 'HT' + String(Date.now()).slice(-6);
+  alert('制单成功！\n运单号：' + orderId + '\n发货方：' + name + '\n收货方：' + destName);
+  // 清空表单
+  document.getElementById('recvName').value = '';
+  document.getElementById('recvPhone').value = '';
+  document.getElementById('recvDestName').value = '';
+  document.getElementById('recvDestPhone').value = '';
+  document.getElementById('recvGoods').value = '';
+  document.getElementById('recvQty').value = '';
+  goSiteBack();
+}
+
+// ===== 添加司机 =====
+function addDriver() {
+  alert('添加司机功能\n（实际应跳转到司机注册审核页面）');
+}
+
+// ===== 退出登录 =====
+function doLogout() {
+  if (confirm('确定要退出登录吗？')) {
+    alert('已退出登录');
+    // 实际应返回登录页
+  }
+}
+
+// ===== 联系上级 =====
+function contactSuperior() {
+  alert('上级联系方式：\n临沂总部 · 张经理\n📞 13900139000\n\n（实际应跳转至拨号页面）');
+}
+
+// ===== 各站点联系方式 =====
+var stationContacts = [
+  { name: '费县站', admin: '李明', phone: '138-0013-8001' },
+  { name: '平邑站', admin: '王建', phone: '138-0013-8002' },
+  { name: '蒙阴站', admin: '赵磊', phone: '138-0013-8003' },
+  { name: '沂水站', admin: '陈浩', phone: '138-0013-8004' },
+  { name: '莒南站', admin: '刘芳', phone: '138-0013-8005' },
+  { name: '郯城站', admin: '张静', phone: '138-0013-8006' },
+];
+
+var contactListOpen = false;
+function toggleContactList() {
+  contactListOpen = !contactListOpen;
+  var el = document.getElementById('contactList');
+  var toggle = document.getElementById('contactToggle');
+  el.style.display = contactListOpen ? 'block' : 'none';
+  toggle.textContent = contactListOpen ? '收起 ∧' : '展开 ›';
+}
+
+function renderContactList() {
+  var el = document.getElementById('contactList');
+  var html = '';
+  stationContacts.forEach(function(s, i) {
+    var isCurrent = s.name === currentSiteAdmin.station;
+    html += '<div style="padding:12px 16px;display:flex;align-items:center;gap:10px;' + (i < stationContacts.length - 1 ? 'border-bottom:1px solid #f8f8f8' : '') + '">' +
+      '<span style="font-size:15px">📍</span>' +
+      '<div style="flex:1">' +
+        '<div style="font-size:13px;font-weight:500;color:#1a1a2e">' + s.name + (isCurrent ? ' <span style="font-size:10px;background:#eff6ff;color:#2563eb;padding:1px 6px;border-radius:8px">本站</span>' : '') + '</div>' +
+        '<div style="font-size:12px;color:#888;margin-top:1px">' + s.admin + ' · ' + s.phone + '</div>' +
+      '</div>' +
+      '<span style="font-size:18px;cursor:pointer" onclick="alert(\'拨打: ' + s.phone + '\')">📞</span>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+// ===== 签到 =====
+var checkinData = [
+  { date: '2026-05-11', count: 47, max: 15, pts: '¥23.50' },
+  { date: '2026-05-10', count: 43, max: 12, pts: '¥21.50' },
+  { date: '2026-05-09', count: 38, max: 11, pts: '¥19.00' },
+  { date: '2026-05-08', count: 41, max: 10, pts: '¥20.50' },
+  { date: '2026-05-07', count: 35, max: 9, pts: '¥17.50' },
+  { date: '2026-05-06', count: 42, max: 8, pts: '¥21.00' },
+  { date: '2026-05-05', count: 39, max: 7, pts: '¥19.50' },
+];
+
+function renderCheckinTable() {
+  var el = document.getElementById('checkinTableWrap');
+  var html = '<div style="overflow-x:auto">' +
+    '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
+      '<thead>' +
+        '<tr style="background:#f8f8f8">' +
+          '<th style="padding:8px 6px;text-align:left;color:#888;font-weight:500">日期</th>' +
+          '<th style="padding:8px 6px;text-align:center;color:#888;font-weight:500">签到人数</th>' +
+          '<th style="padding:8px 6px;text-align:center;color:#888;font-weight:500">最长连续</th>' +
+          '<th style="padding:8px 6px;text-align:right;color:#888;font-weight:500">发放积分</th>' +
+        '</tr>' +
+      '</thead>' +
+      '<tbody>';
+  checkinData.forEach(function(r, i) {
+    html += '<tr style="border-bottom:1px solid #f8f8f8">' +
+      '<td style="padding:9px 6px;color:#555;font-family:monospace">' + r.date + '</td>' +
+      '<td style="padding:9px 6px;text-align:center;font-weight:500">' + r.count + ' 人</td>' +
+      '<td style="padding:9px 6px;text-align:center;color:#888">' + r.max + ' 天</td>' +
+      '<td style="padding:9px 6px;text-align:right;color:#d97706;font-weight:500">' + r.pts + '</td>' +
+    '</tr>';
+  });
+  html += '</tbody></table></div>';
+  el.innerHTML = html;
+}
+
+function saveCheckinConfig() {
+  alert('签到配置已保存！\n每次签到积分：' + document.getElementById('checkinPoints').value + ' 元');
+}
+
+// ===== 抽奖 =====
+var lotteryRecords = [
+  { name: '张*明', prize: 180, freight: 180, time: '05-11 18:42' },
+  { name: '王*强', prize: 120, freight: 120, time: '05-11 14:08' },
+  { name: '陈*伟', prize: 85,  freight: 95,  time: '05-11 09:51' },
+  { name: '刘*英', prize: 45,  freight: 68,  time: '05-10 17:33' },
+  { name: '孙*涛', prize: 60,  freight: 60,  time: '05-10 11:20' },
+  { name: '周*梅', prize: 30,  freight: 45,  time: '05-09 16:45' },
+];
+
+function renderLotteryRecords() {
+  var el = document.getElementById('lotteryRecordList');
+  if (lotteryRecords.length === 0) {
+    el.innerHTML = '<div class="empty-state">暂无中奖记录</div>';
+    return;
+  }
+  var html = '<div style="overflow-x:auto">' +
+    '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
+      '<thead>' +
+        '<tr style="background:#f8f8f8">' +
+          '<th style="padding:8px 6px;text-align:left;color:#888;font-weight:500">用户</th>' +
+          '<th style="padding:8px 6px;text-align:center;color:#888;font-weight:500">中奖金额</th>' +
+          '<th style="padding:8px 6px;text-align:center;color:#888;font-weight:500">对应运费</th>' +
+          '<th style="padding:8px 6px;text-align:right;color:#888;font-weight:500">时间</th>' +
+        '</tr>' +
+      '</thead>' +
+      '<tbody>';
+  lotteryRecords.forEach(function(w) {
+    html += '<tr style="border-bottom:1px solid #f8f8f8">' +
+      '<td style="padding:9px 6px;font-weight:500">' + w.name + '</td>' +
+      '<td style="padding:9px 6px;text-align:center;color:#d97706;font-weight:500">¥' + w.prize + '</td>' +
+      '<td style="padding:9px 6px;text-align:center;color:#888">¥' + w.freight + '</td>' +
+      '<td style="padding:9px 6px;text-align:right;color:#aaa;font-size:11px">' + w.time + '</td>' +
+    '</tr>';
+  });
+  html += '</tbody></table></div>';
+  el.innerHTML = html;
+}
+
+function saveLotteryConfig() {
+  alert('抽奖配置已保存！\n中奖概率：' + document.getElementById('lotteryRate').value + '%');
+}
+
+// ===== 运费划价 =====
+var currentPriceWaybill = null;   // 当前正在划价的运单号
+
+function renderPriceOrders() {
+  // 从 localStorage 读取极速制单提交的订单，只显示"待划价"的
+  var allOrders = [];
+  try {
+    allOrders = JSON.parse(localStorage.getItem('ht_quick_orders') || '[]');
+  } catch(e) { allOrders = []; }
+  var pending = allOrders.filter(function(o) { return o.status === '待划价'; });
+
+  var countEl = document.getElementById('priceCount');
+  countEl.textContent = pending.length + ' 单待划价';
+
+  var el = document.getElementById('priceOrderList');
+  if (pending.length === 0) {
+    el.innerHTML = '<div class="empty-state">暂无待划价运单</div>';
+    return;
+  }
+  var html = '';
+  pending.forEach(function(o) {
+    html += '<div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.04)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+        '<span style="font-size:13px;font-weight:500;color:#1a1a2e">' + o.waybillNo + '</span>' +
+        '<span style="font-size:11px;background:#fffbeb;color:#d97706;padding:2px 8px;border-radius:10px">待划价</span>' +
+      '</div>' +
+      '<div style="font-size:13px;color:#333;margin-bottom:4px">' + o.goodsName + ' × ' + o.goodsQty + '件</div>' +
+      '<div style="font-size:11px;color:#888;margin-bottom:4px">发货：' + o.senderName + ' ' + o.senderPhone + '</div>' +
+      '<div style="font-size:11px;color:#888;margin-bottom:4px">收货：' + o.receiverName + ' ' + o.receiverPhone + '</div>' +
+      '<div style="font-size:11px;color:#888;margin-bottom:12px">目的站：' + o.receiverStation + '　付款：' + o.payType + '</div>' +
+      (o.remark ? '<div style="font-size:11px;color:#aaa;margin-bottom:8px">备注：' + o.remark + '</div>' : '') +
+      '<button onclick="openPriceModal(\'' + o.waybillNo + '\')" style="width:100%;background:linear-gradient(135deg,#e8521a,#c23d10);color:#fff;border:none;border-radius:20px;padding:10px;font-size:13px;font-weight:500;cursor:pointer">填写运费</button>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function openPriceModal(waybillNo) {
+  currentPriceWaybill = waybillNo;
+  // 读取订单详情显示在弹窗中
+  var allOrders = JSON.parse(localStorage.getItem('ht_quick_orders') || '[]');
+  var order = null;
+  for (var i = 0; i < allOrders.length; i++) {
+    if (allOrders[i].waybillNo === waybillNo) { order = allOrders[i]; break; }
+  }
+  if (!order) return;
+
+  document.getElementById('priceModalWaybill').textContent = waybillNo;
+  document.getElementById('priceModalInfo').innerHTML =
+    '<div><b>货物：</b>' + order.goodsName + ' × ' + order.goodsQty + '件</div>' +
+    '<div><b>发货人：</b>' + order.senderName + ' ' + order.senderPhone + '</div>' +
+    '<div><b>收货人：</b>' + order.receiverName + ' ' + order.receiverPhone + '</div>' +
+    '<div><b>目的站：</b>' + order.receiverStation + '　<b>付款：</b>' + order.payType + '</div>' +
+    (order.remark ? '<div><b>备注：</b>' + order.remark + '</div>' : '');
+
+  document.getElementById('priceInput').value = '';
+  document.getElementById('priceModal').style.display = 'flex';
+}
+
+function closePriceModal() {
+  document.getElementById('priceModal').style.display = 'none';
+  currentPriceWaybill = null;
+}
+
+function confirmPrice() {
+  var fee = document.getElementById('priceInput').value;
+  if (!fee || parseFloat(fee) <= 0) {
+    alert('请填写正确的运费金额！');
+    return;
+  }
+  fee = parseFloat(fee).toFixed(2);
+
+  // 更新 ht_quick_orders 中对应订单的状态和运费
+  var allOrders = JSON.parse(localStorage.getItem('ht_quick_orders') || '[]');
+  for (var i = 0; i < allOrders.length; i++) {
+    if (allOrders[i].waybillNo === currentPriceWaybill) {
+      allOrders[i].fee = fee;
+      allOrders[i].status = '已划价';
+      allOrders[i].priceConfirmedAt = new Date().toISOString();
+      break;
+    }
+  }
+  localStorage.setItem('ht_quick_orders', JSON.stringify(allOrders));
+
+  // 同步到制随车单的 pendingOrders
+  var order = allOrders.find(function(o) { return o.waybillNo === currentPriceWaybill; });
+  if (order) {
+    // 添加到 pendingOrders（制随车单模块的待发车运单列表）
+    var pendingOrders = JSON.parse(localStorage.getItem('ht_pending_orders') || '[]');
+    pendingOrders.push({
+      id: order.waybillNo,
+      senderName: order.senderName,
+      senderPhone: order.senderPhone,
+      dest: order.receiverStation,
+      receiverName: order.receiverName,
+      receiverPhone: order.receiverPhone,
+      goods: order.goodsName + '×' + order.goodsQty + '件',
+      fee: parseFloat(fee),
+      payType: order.payType,
+      status: '待发车',
+      createdAt: order.createdAt
+    });
+    localStorage.setItem('ht_pending_orders', JSON.stringify(pendingOrders));
+  }
+
+    closePriceModal();
+  alert('运费划价成功！\n运单号：' + currentPriceWaybill + '\n运费：¥' + fee + '\n\n已同步至「制随车单」模块。');
+  renderPriceOrders();
+}
+
+// ===== 扫码功能 =====
+function siteScanCode() {
+  document.getElementById('scanOverlay').classList.add('show');
+}
+function closeSiteScan() {
+  document.getElementById('scanOverlay').classList.remove('show');
+}
+function simulateSiteScan() {
+  document.getElementById('scanResultModal').classList.add('show');
+}
+function closeScanResult() {
+  document.getElementById('scanResultModal').classList.remove('show');
+}
+
+// ===== 初始化 =====
+(function initSiteApp() {
+  renderHqNotices();
+  renderTodoReminders();
+  document.getElementById('stationName').textContent = currentSiteAdmin.station;
+})();
+</script>
+</body>
+</html>

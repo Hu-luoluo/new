@@ -1,0 +1,3881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>亨通专线小程序</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f5f6fa; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px; }
+
+/* Phone frame */
+.phone { width: 375px; height: 780px; background: #fff; border-radius: 40px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.15); display: flex; flex-direction: column; position: relative; border: 8px solid #1a1a2e; }
+.status-bar { background: #e8521a; height: 44px; display: flex; align-items: flex-end; padding: 0 20px 8px; justify-content: space-between; flex-shrink: 0; }
+.status-bar span { color: rgba(255,255,255,0.9); font-size: 12px; }
+
+/* Screen */
+.screen { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.page { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; overflow-y: auto; background: #f5f6fa; transition: transform 0.3s ease; -webkit-overflow-scrolling: touch; padding-bottom: 56px; }
+.page.hidden { transform: translateX(100%); pointer-events: none; }
+
+/* Header */
+.header { background: linear-gradient(135deg, #e8521a 0%, #c23d10 100%); padding: 16px 20px 20px; flex-shrink: 0; }
+.header-top { display: flex; align-items: center; justify-content: space-between; }
+.header-title { color: #fff; font-size: 18px; font-weight: 600; }
+.header-sub { color: rgba(255,255,255,0.7); font-size: 12px; }
+.header-avatar { width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; }
+.header-search { background: rgba(255,255,255,0.2); border-radius: 20px; padding: 8px 16px; color: rgba(255,255,255,0.7); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+
+/* Cards floating */
+.float-card { background: #fff; border-radius: 16px; margin: 10px 12px 0; padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; flex-shrink: 0; }
+.quick-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; padding: 4px; }
+.quick-btn .icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.quick-btn .label { font-size: 11px; color: #666; }
+.icon-orange { background: #fef3ee; }
+.icon-blue { background: #eff6ff; }
+.icon-green { background: #f0fdf4; }
+.icon-purple { background: #f5f3ff; }
+.icon-red { background: #fef2f2; }
+
+/* Quick order page - 极速制单 */
+.quick-order-header { background: linear-gradient(135deg, #e8521a 0%, #c23d10 100%); padding: 16px 20px; color: #fff; }
+.quick-order-tip { background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 10px 14px; margin: 12px; font-size: 12px; color: #856404; line-height: 1.6; }
+.quick-order-form { padding: 16px; }
+.quick-section { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.quick-section-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; color: #1a1a2e; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; gap: 6px; }
+.quick-section-title .dot { width: 4px; height: 16px; border-radius: 2px; background: #e8521a; }
+.quick-field { margin-bottom: 12px; }
+.quick-field label { font-size: 12px; color: #888; display: block; margin-bottom: 4px; }
+.quick-field label .req { color: #e8521a; margin-left: 2px; }
+.quick-field input, .quick-field select, .quick-field textarea { width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; background: #fff; font-family: inherit; }
+.quick-field input:focus, .quick-field select:focus, .quick-field textarea:focus { border-color: #e8521a; }
+.quick-field textarea { resize: vertical; min-height: 60px; }
+.quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quick-submit-bar { background: #fff; padding: 12px 16px; border-top: 1px solid #f0f0f0; flex-shrink: 0; }
+.quick-submit-btn { width: 100%; background: linear-gradient(135deg, #e8521a 0%, #c23d10 100%); color: #fff; border: none; border-radius: 24px; padding: 14px; font-size: 16px; font-weight: 600; cursor: pointer; }
+
+/* Section */
+.section-title { padding: 16px 16px 8px; font-size: 15px; font-weight: 500; color: #1a1a2e; display: flex; justify-content: space-between; align-items: center; }
+.section-more { font-size: 12px; color: #aaa; }
+
+/* Balance card */
+.balance-card { margin: 0 12px 12px; background: linear-gradient(135deg, #1a2238 0%, #2d3a5e 100%); border-radius: 14px; padding: 16px 20px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+.balance-left { }
+.balance-label { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 6px; }
+.balance-value { font-size: 28px; font-weight: 600; }
+.balance-pts { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+.balance-right { display: flex; flex-direction: column; gap: 8px; }
+.balance-btn { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; text-align: center; }
+
+/* Order card */
+.order-list { padding: 0 12px; display: flex; flex-direction: column; gap: 10px; }
+.order-card { background: #fff; border-radius: 12px; padding: 14px 16px; }
+.order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.order-no { font-size: 12px; color: #888; font-family: monospace; }
+.order-status { font-size: 12px; font-weight: 500; }
+.order-status.transit { color: #2563eb; }
+.order-status.arrived { color: #d97706; }
+.order-status.done { color: #16a34a; }
+.order-route { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+.order-route-line { flex: 1; height: 1px; background: #e2e8f0; position: relative; }
+.order-route-dot { width: 6px; height: 6px; background: #e8521a; border-radius: 50%; position: absolute; left: 50%; top: -2.5px; transform: translateX(-50%); }
+.order-info { font-size: 12px; color: #888; display: flex; gap: 12px; }
+.order-fee { font-size: 14px; font-weight: 600; color: #e8521a; }
+
+/* Bottom tab */
+.bottom-tab { display: flex; background: #fff; border-top: 1px solid #f0f0f0; padding: 8px 0; flex-shrink: 0; position: absolute; bottom: 0; left: 0; right: 0; z-index: 50; }
+.tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0; }
+.tab-icon { font-size: 22px; }
+.tab-label { font-size: 10px; color: #aaa; }
+.tab-item.active .tab-label { color: #e8521a; font-weight: 500; }
+.tab-item.active .tab-icon { filter: none; }
+
+/* Carousel / Banner */
+.carousel { position: relative; margin: 0; overflow: hidden; height: 140px; flex-shrink: 0; }
+.carousel-track { display: flex; height: 100%; transition: transform 0.4s ease; }
+.carousel-slide { min-width: 100%; height: 100%; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.carousel-slide .slide-content { color: #fff; text-align: center; padding: 16px 20px; }
+.carousel-slide .slide-title { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.carousel-slide .slide-sub { font-size: 13px; opacity: 0.85; }
+.carousel-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+.carousel-dot { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.5); transition: all 0.3s; }
+.carousel-dot.active { width: 16px; background: #fff; }
+
+/* GroupBuy showcase */
+.gb-showcase { padding: 0 12px; display: flex; flex-direction: column; gap: 10px; }
+.gb-show-card { background: #fff; border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.gb-show-img { width: 72px; height: 72px; border-radius: 10px; flex-shrink: 0; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; }
+.gb-show-info { flex: 1; min-width: 0; }
+.gb-show-name { font-size: 13px; font-weight: 500; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gb-show-desc { font-size: 11px; color: #999; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gb-show-bottom { display: flex; align-items: flex-end; justify-content: space-between; }
+.gb-show-price { font-size: 16px; font-weight: 700; color: #e8521a; }
+.gb-show-price small { font-size: 11px; font-weight: 400; }
+.gb-show-orig { font-size: 11px; color: #bbb; text-decoration: line-through; margin-left: 6px; }
+.gb-show-sold { font-size: 10px; color: #999; background: #f5f5f5; padding: 2px 6px; border-radius: 8px; white-space: nowrap; }
+.gb-show-tag { font-size: 10px; color: #fff; background: #e8521a; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+
+/* GroupBuy List page */
+.gb-list { padding: 12px; }
+.gb-filter { display: flex; gap: 8px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #f0f0f0; flex-shrink: 0; overflow-x: auto; }
+.gb-filter-tag { padding: 6px 14px; border-radius: 20px; font-size: 13px; color: #666; background: #f5f5f5; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.gb-filter-tag.active { background: #e8521a; color: #fff; }
+.gb-product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gb-product-card { background: #fff; border-radius: 12px; overflow: hidden; cursor: pointer; }
+.gb-product-thumb { width: 100%; height: 140px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 48px; overflow: hidden; }
+.gb-product-body { padding: 10px 12px; }
+.gb-product-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gb-product-desc { font-size: 11px; color: #999; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gb-product-price { font-size: 16px; font-weight: 700; color: #e8521a; }
+.gb-product-price small { font-size: 11px; font-weight: 400; }
+.gb-product-orig { font-size: 11px; color: #bbb; text-decoration: line-through; margin-left: 4px; }
+.gb-product-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: #999; }
+
+/* GroupBuy Detail page */
+.gb-detail { }
+.gb-detail-img { width: 100%; height: 260px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 80px; position: relative; overflow: hidden; }
+.gb-detail-timer { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); color: #fff; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0; font-size: 12px; }
+.gb-detail-timer .timer-val { background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 4px; font-weight: 600; font-family: monospace; }
+.gb-detail-info { background: #fff; padding: 16px; }
+.gb-detail-price { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.gb-detail-now { font-size: 24px; font-weight: 700; color: #e8521a; }
+.gb-detail-now small { font-size: 14px; font-weight: 400; }
+.gb-detail-old { font-size: 14px; color: #bbb; text-decoration: line-through; }
+.gb-detail-name { font-size: 16px; font-weight: 600; margin-bottom: 6px; line-height: 1.4; }
+.gb-detail-sub { font-size: 13px; color: #888; line-height: 1.5; margin-bottom: 8px; }
+.gb-detail-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.gb-detail-tag { font-size: 11px; color: #e8521a; background: #fef3ee; padding: 3px 8px; border-radius: 4px; }
+.gb-detail-sold { font-size: 12px; color: #999; margin-top: 10px; display: flex; align-items: center; gap: 4px; }
+.gb-progress { flex: 1; height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden; }
+.gb-progress-bar { height: 100%; background: linear-gradient(90deg, #f97316, #e8521a); border-radius: 3px; transition: width 0.3s; }
+
+.gb-detail-section { background: #fff; padding: 16px; margin-top: 10px; }
+.gb-detail-section-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; }
+.gb-spec-row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #f8f8f8; }
+.gb-spec-row:last-child { border-bottom: none; }
+.gb-spec-label { font-size: 13px; color: #888; width: 70px; flex-shrink: 0; }
+.gb-spec-value { font-size: 13px; color: #333; flex: 1; }
+.gb-spec-select { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+.gb-spec-opt { padding: 5px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px; color: #333; cursor: pointer; }
+.gb-spec-opt.active { border-color: #e8521a; color: #e8521a; background: #fef3ee; }
+
+.gb-address-card { background: #fff; border-radius: 12px; margin: 10px 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+.gb-address-icon { font-size: 22px; flex-shrink: 0; }
+.gb-address-info { flex: 1; }
+.gb-address-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.gb-address-addr { font-size: 12px; color: #888; }
+.gb-address-tip { font-size: 11px; color: #16a34a; background: #f0fdf4; padding: 3px 8px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
+
+.gb-desc-content { font-size: 13px; color: #555; line-height: 1.8; }
+.gb-desc-content p { margin-bottom: 8px; }
+.gb-desc-imgs { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.gb-desc-img { width: 100%; height: 120px; background: #f5f5f5; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 36px; overflow: hidden; }
+
+/* Winner board */
+.winner-board { margin: 0 12px 0; background: linear-gradient(135deg, #1a2238 0%, #2d3a5e 100%); border-radius: 14px 14px 0 0; padding: 14px 16px 0; color: #fff; }
+.winner-board-ft { margin: 0 12px 12px; background: #2d3a5e; border-radius: 0 0 14px 14px; padding: 0 16px 12px; }
+.winner-more-btn { width: 100%; padding: 10px; background: rgba(255,255,255,0.08); border: 1px dashed rgba(255,255,255,0.2); border-radius: 10px; color: rgba(255,255,255,0.7); font-size: 12px; cursor: pointer; text-align: center; }
+.winner-more-btn:active { background: rgba(255,255,255,0.15); }
+
+/* Winners list page */
+.winners-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 0 12px 12px; }
+.wstat { background: #fff; border-radius: 10px; padding: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.wstat-val { font-size: 20px; font-weight: 700; color: #e8521a; }
+.wstat-lbl { font-size: 11px; color: #888; margin-top: 4px; }
+.winner-full-row { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: #fff; border-bottom: 1px solid #f5f5f5; }
+.winner-full-row:last-child { border-bottom: none; }
+.winner-full-rank { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; background: #f0f0f0; color: #999; }
+.winner-full-rank.top1 { background: #fef3ee; color: #f59e0b; }
+.winner-full-rank.top2 { background: #f5f5f5; color: #94a3b8; }
+.winner-full-rank.top3 { background: #fef9ee; color: #d97706; }
+.winner-full-name { flex: 1; font-size: 14px; font-weight: 500; }
+.winner-full-prize { font-size: 14px; color: #e8521a; font-weight: 600; }
+.winner-full-time { font-size: 12px; color: #aaa; width: 80px; text-align: right; }
+.winner-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.winner-row:last-child { border-bottom: none; }
+.winner-rank { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+.winner-rank.top1 { background: #f59e0b; }
+.winner-rank.top2 { background: #94a3b8; }
+.winner-rank.top3 { background: #d97706; }
+.winner-name { flex: 1; font-size: 13px; }
+.winner-prize { font-size: 13px; color: #fcd34d; font-weight: 500; }
+.winner-time { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+/* Lottery */
+.lottery-card { margin: 0 12px 12px; background: #fff; border-radius: 14px; padding: 16px 20px; border: 1px solid #f0f0f0; }
+.lottery-title { font-size: 14px; font-weight: 500; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.lottery-wheel { width: 140px; height: 140px; border-radius: 50%; background: conic-gradient(#e8521a 0deg 60deg, #f97316 60deg 120deg, #e8521a 120deg 180deg, #f97316 180deg 240deg, #e8521a 240deg 300deg, #f97316 300deg 360deg); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; transition: transform 0.1s; }
+.lottery-wheel:active { transform: scale(0.95); }
+.lottery-center { width: 48px; height: 48px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #e8521a; }
+.lottery-desc { font-size: 12px; color: #888; text-align: center; }
+
+/* ===== 结算页 ===== */
+.settle-header { background: linear-gradient(135deg, #e8521a 0%, #c23d10 100%); padding: 16px 20px 20px; flex-shrink: 0; }
+.settle-header-top { display: flex; align-items: center; justify-content: space-between; }
+.settle-header-title { color: #fff; font-size: 18px; font-weight: 600; }
+.settle-header-sub { color: rgba(255,255,255,0.75); font-size: 12px; margin-top: 2px; }
+.settle-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.settle-stat { background: rgba(255,255,255,0.15); border-radius: 10px; padding: 10px 14px; }
+.settle-stat-val { font-size: 20px; font-weight: 700; color: #fff; }
+.settle-stat-lbl { font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+/* 分类 Tab */
+.settle-tabs { display: flex; background: #fff; border-bottom: 2px solid #f0f0f0; flex-shrink: 0; }
+.settle-tab { flex: 1; padding: 12px 0; text-align: center; font-size: 13px; color: #888; cursor: pointer; position: relative; }
+.settle-tab.active { color: #e8521a; font-weight: 600; }
+.settle-tab.active::after { content: ''; position: absolute; bottom: -2px; left: 20%; right: 20%; height: 2px; background: #e8521a; border-radius: 2px; }
+.settle-badge { display: inline-block; background: #e8521a; color: #fff; font-size: 10px; border-radius: 8px; padding: 0 5px; margin-left: 4px; line-height: 16px; vertical-align: middle; min-width: 16px; text-align: center; }
+/* 运单明细筛选Tab */
+.waybill-tab { flex: 1; padding: 10px 0; text-align: center; font-size: 13px; color: #888; cursor: pointer; position: relative; border-radius: 8px; transition: all .2s; }
+.waybill-tab.active { color: #e8521a; font-weight: 600; background: #fef3ee; }
+.waybill-tab:hover { background: #fafafa; }
+/* 通用弹窗 */
+.modal { display:none; }
+.modal-mask { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.45); z-index:200; }
+/* 运单卡片 */
+.settle-bar { background: #fff; padding: 12px 16px; border-top: 1px solid #f0f0f0; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 50px; }
+.settle-list { padding: 12px 12px 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; overflow-y: auto; }
+.settle-card { background: #fff; border-radius: 12px; padding: 14px 16px; border: 1px solid #f0f0f0; }
+.settle-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.settle-card-no { font-size: 11px; color: #999; font-family: monospace; }
+.settle-card-type { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+.settle-card-type.send { background: #fef3ee; color: #e8521a; }
+.settle-card-type.recv { background: #eff6ff; color: #2563eb; }
+.settle-card-route { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #1a1a2e; }
+.settle-card-route .route-arrow { color: #e8521a; font-size: 14px; }
+.settle-card-meta { font-size: 12px; color: #888; display: flex; gap: 14px; margin-bottom: 10px; }
+.settle-card-bottom { display: flex; justify-content: space-between; align-items: center; }
+.settle-card-fee { font-size: 18px; font-weight: 700; color: #e8521a; }
+.settle-card-fee small { font-size: 12px; font-weight: 400; }
+.settle-btn { background: #e8521a; color: #fff; border: none; border-radius: 20px; padding: 7px 18px; font-size: 13px; font-weight: 500; cursor: pointer; }
+.settle-btn:active { opacity: 0.85; }
+/* 底部全部结算栏 */
+.settle-bar { background: #fff; padding: 12px 16px; border-top: 1px solid #f0f0f0; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.settle-bar-info { font-size: 13px; color: #666; }
+.settle-bar-info strong { color: #e8521a; font-size: 16px; }
+.settle-all-btn { background: linear-gradient(135deg, #e8521a 0%, #c23d10 100%); color: #fff; border: none; border-radius: 24px; padding: 12px 24px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.settle-all-btn:disabled { background: #ccc; cursor: not-allowed; }
+/* 空状态 */
+.settle-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; }
+.settle-empty-icon { font-size: 56px; margin-bottom: 14px; }
+.settle-empty-text { font-size: 15px; color: #888; font-weight: 500; margin-bottom: 6px; }
+.settle-empty-sub { font-size: 12px; color: #bbb; }
+
+/* GroupBuy Popup */
+.popup-overlay { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; align-items: flex-end; justify-content: center; }
+.popup-overlay.open { display: flex; }
+.popup-sheet { background: #fff; width: 100%; border-radius: 20px 20px 0 0; padding: 20px 16px; max-height: 85%; overflow-y: auto; }
+.popup-handle { width: 36px; height: 4px; background: #e2e8f0; border-radius: 2px; margin: 0 auto 16px; }
+.popup-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.popup-sub { font-size: 13px; color: #888; margin-bottom: 16px; }
+.gb-item { background: #f8f8f8; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+.gb-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.gb-desc { font-size: 12px; color: #888; margin-bottom: 10px; }
+.gb-bottom { display: flex; align-items: center; justify-content: space-between; }
+.gb-price { font-size: 18px; font-weight: 600; color: #e8521a; }
+.gb-return { font-size: 12px; color: #16a34a; background: #f0fdf4; padding: 2px 8px; border-radius: 20px; }
+.gb-btn { background: #e8521a; color: #fff; border: none; border-radius: 20px; padding: 8px 18px; font-size: 13px; cursor: pointer; }
+
+/* Order form page */
+.order-form { padding: 16px; }
+.form-section { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.form-section-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; color: #1a1a2e; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; }
+.field { margin-bottom: 12px; }
+.field label { font-size: 12px; color: #888; display: block; margin-bottom: 4px; }
+.field input, .field select { width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; background: #fff; }
+.field input:focus { border-color: #e8521a; }
+.price-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+.price-label { font-size: 13px; color: #666; }
+.price-value { font-size: 14px; font-weight: 500; }
+.price-total { font-size: 16px; font-weight: 600; color: #e8521a; }
+.submit-bar { background: #fff; padding: 12px 16px; border-top: 1px solid #f0f0f0; flex-shrink: 0; }
+.submit-btn { width: 100%; background: #e8521a; color: #fff; border: none; border-radius: 24px; padding: 14px; font-size: 16px; font-weight: 600; cursor: pointer; }
+
+/* Tracking page */
+.track-bar { display: flex; align-items: center; padding: 12px 16px; gap: 8px; }
+.track-from { font-weight: 600; font-size: 14px; }
+.track-arrow { color: #e8521a; font-size: 18px; }
+.track-to { font-weight: 600; font-size: 14px; }
+.track-timeline { padding: 16px; }
+.tl-item { display: flex; gap: 12px; margin-bottom: 20px; }
+.tl-dot { width: 12px; height: 12px; border-radius: 50%; background: #e8521a; margin-top: 3px; flex-shrink: 0; }
+.tl-dot.done { background: #22c55e; }
+.tl-dot.pending { background: #e2e8f0; }
+.tl-line { width: 2px; background: #e2e8f0; position: absolute; }
+.tl-content { flex: 1; }
+.tl-title { font-size: 14px; font-weight: 500; }
+.tl-time { font-size: 12px; color: #aaa; margin-top: 2px; }
+.track-tabs { display: flex; background: #fff; border-bottom: 2px solid #f0f0f0; flex-shrink: 0; }
+.track-tab { flex: 1; padding: 12px 0; text-align: center; font-size: 13px; color: #888; cursor: pointer; position: relative; }
+.track-tab.active { color: #e8521a; font-weight: 600; }
+.track-tab.active::after { content: ''; position: absolute; bottom: -2px; left: 20%; right: 20%; height: 2px; background: #e8521a; border-radius: 2px; }
+
+/* Recharge presets */
+.recharge-preset { background: #f7f7f7; border: 1.5px solid #eee; border-radius: 10px; padding: 12px 0; text-align: center; cursor: pointer; transition: all 0.15s; }
+.recharge-preset:active { transform: scale(0.97); }
+
+/* Profile page */
+.profile-header { background: linear-gradient(135deg, #1a2238 0%, #2d3a5e 100%); padding: 24px 20px 32px; color: #fff; }
+.profile-avatar { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 10px; }
+.profile-name { font-size: 18px; font-weight: 600; }
+.profile-info { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+.profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: -12px 12px 0; }
+.pstat { background: #fff; border-radius: 10px; padding: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.pstat-val { font-size: 18px; font-weight: 600; color: #e8521a; }
+.pstat-lbl { font-size: 11px; color: #888; margin-top: 4px; }
+.menu-list { background: #fff; border-radius: 12px; margin: 16px 12px 0; overflow: hidden; }
+.menu-item { padding: 14px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #f8f8f8; cursor: pointer; }
+.menu-item:last-child { border-bottom: none; }
+.menu-icon { font-size: 18px; width: 28px; text-align: center; }
+.menu-text { flex: 1; font-size: 14px; }
+.menu-arrow { color: #ccc; font-size: 14px; }
+
+/* Payment page */
+.pay-card { background: #fff; border-radius: 14px; padding: 20px; margin: 16px 12px; }
+.pay-total { font-size: 32px; font-weight: 600; color: #1a1a2e; text-align: center; margin-bottom: 4px; }
+.pay-label { font-size: 13px; color: #888; text-align: center; margin-bottom: 20px; }
+.pay-method { margin-bottom: 12px; }
+.pay-method-title { font-size: 13px; font-weight: 500; margin-bottom: 10px; color: #444; }
+.pay-row { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f8f8f8; border-radius: 8px; margin-bottom: 8px; }
+.pay-row-left { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.pay-row-right { display: flex; align-items: center; gap: 6px; }
+.pay-avail { font-size: 12px; color: #888; }
+.pay-limit { font-size: 11px; color: #e8521a; background: #fef3ee; padding: 2px 6px; border-radius: 4px; }
+.pay-switch { width: 40px; height: 22px; background: #e8521a; border-radius: 11px; position: relative; cursor: pointer; }
+.pay-switch.off { background: #e2e8f0; }
+.pay-switch::after { content:''; position:absolute; right:2px; top:2px; width:18px; height:18px; background:#fff; border-radius:50%; transition:right 0.2s; }
+.pay-switch.off::after { right:auto; left:2px; }
+.notice-box { background: #fef3ee; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #d97706; margin-bottom: 16px; }
+
+/* Back btn */
+.back-btn { padding: 12px 16px; display: flex; align-items: center; gap: 8px; cursor: pointer; background: transparent; border: none; font-size: 16px; color: #333; }
+.page-subtitle { font-size: 16px; font-weight: 500; flex: 1; text-align: center; padding-right: 44px; }
+
+/* Notification badge */
+.badge { background: #e8521a; color: #fff; font-size: 10px; border-radius: 10px; padding: 1px 5px; position: absolute; top: -4px; right: -4px; }
+
+/* Scroll helper */
+.scroll-content { flex: 1; overflow-y: auto; }
+
+/* 支付动画 */
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>19:06</span>
+    <span>亨通专线</span>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- Screen -->
+  <div class="screen">
+
+    <!-- ===== HOME PAGE ===== -->
+    <div class="page" id="page-home">
+      <div class="header">
+        <div class="header-top">
+          <div>
+            <div class="header-title">亨通专线</div>
+            <div class="header-sub">临沂 → 山东各县域</div>
+          </div>
+          <div class="header-avatar" onclick="gotoPage('page-profile')">张</div>
+        </div>
+      </div>
+
+      <!-- Carousel Banner -->
+      <div class="carousel" id="carousel">
+        <div class="carousel-track" id="carouselTrack"></div>
+        <div class="carousel-dots" id="carouselDots"></div>
+      </div>
+
+      <div class="scroll-content">
+        <!-- Quick actions -->
+        <div class="float-card">
+          <div class="quick-btn" onclick="gotoPage('page-quick-order')">
+            <div class="icon icon-orange">⚡</div>
+            <div class="label">极速制单</div>
+          </div>
+          <div class="quick-btn" onclick="gotoPage('page-signin')">
+            <div class="icon icon-blue">📅</div>
+            <div class="label">每日签到</div>
+          </div>
+          <div class="quick-btn" onclick="gotoPage('page-lottery')">
+            <div class="icon icon-green">🎰</div>
+            <div class="label">每日抽奖</div>
+          </div>
+          <div class="quick-btn" onclick="gotoPage('page-grouplist')">
+            <div class="icon icon-purple">🛒</div>
+            <div class="label">溯源带货</div>
+          </div>
+        </div>
+
+        <!-- Winner board -->
+        <div class="section-title">中奖公开榜 <span class="section-more" id="winnerStationTag">--</span></div>
+        <div class="winner-board" id="winnerBoard">
+          <!-- JS renders -->
+        </div>
+        <div class="winner-board-ft" id="winnerBoardFt">
+          <!-- JS renders -->
+        </div>
+
+        <!-- GroupBuy showcase -->
+        <div class="section-title">溯源带货 <span class="section-more" onclick="gotoPage('page-grouplist')">更多 ›</span></div>
+        <div class="gb-showcase" id="homeGbShowcase">
+          <!-- JS renders -->
+        </div>
+
+        <div style="height:24px"></div>
+      </div>
+
+    </div> <!-- end page-home -->
+
+    <!-- ===== QUICK ORDER PAGE (极速制单 - 未注册用户) ===== -->
+    <div class="page hidden" id="page-quick-order">
+      <div class="quick-order-header" style="display:flex;align-items:center;padding:12px 8px 16px;border-bottom:1px solid rgba(255,255,255,0.2);flex-shrink:0">
+        <button class="back-btn" style="color:#fff" onclick="goBack()">‹</button>
+        <span class="page-subtitle" style="color:#fff">极速制单</span>
+      </div>
+      <div style="overflow-y:auto;flex:1">
+        <div class="quick-order-tip" id="quick-order-tip">
+          ⚡ <strong>极速制单</strong> - 无需注册，填写信息即可快速创建运单<br>
+          适合偶尔发货的用户，注册后可享受积分抵扣、余额支付等更多优惠
+        </div>
+
+        <div class="quick-order-form">
+          <!-- 发货人信息 -->
+          <div class="quick-section">
+            <div class="quick-section-title" id="qo-sender-title"><div class="dot"></div>发货人信息</div>
+            <div class="quick-field">
+              <label>发货人姓名 <span class="req">*</span></label>
+              <input type="text" id="qo-sender-name" placeholder="请输入发货人姓名">
+            </div>
+            <div class="quick-field">
+              <label>发货人手机 <span class="req">*</span></label>
+              <input type="tel" id="qo-sender-phone" placeholder="请输入手机号">
+            </div>
+            <div class="quick-field">
+              <label>发货地址 <span class="req">*</span></label>
+              <input type="text" id="qo-sender-addr" placeholder="请输入详细发货地址">
+            </div>
+            <div class="quick-field">
+              <label>始发站点</label>
+              <select id="qo-sender-station">
+                <option value="临沂总仓">临沂总仓</option>
+                <option value="费县站">费县站</option>
+                <option value="平邑站">平邑站</option>
+                <option value="蒙阴站">蒙阴站</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 收货人信息 -->
+          <div class="quick-section">
+            <div class="quick-section-title"><div class="dot"></div>收货人信息</div>
+            <div class="quick-field">
+              <label>收货人姓名 <span class="req">*</span></label>
+              <input type="text" id="qo-receiver-name" placeholder="请输入收货人姓名">
+            </div>
+            <div class="quick-field">
+              <label>收货人手机 <span class="req">*</span></label>
+              <input type="tel" id="qo-receiver-phone" placeholder="请输入手机号">
+            </div>
+            <div class="quick-field">
+              <label>收货地址 <span class="req">*</span></label>
+              <input type="text" id="qo-receiver-addr" placeholder="请输入详细收货地址">
+            </div>
+            <div class="quick-field">
+              <label>目的站点 <span class="req">*</span></label>
+              <select id="qo-receiver-station">
+                <option value="">-- 选择目的站点 --</option>
+                <option value="费县站">费县站</option>
+                <option value="平邑站">平邑站</option>
+                <option value="蒙阴站">蒙阴站</option>
+                <option value="沂水站">沂水站</option>
+                <option value="莒南站">莒南站</option>
+                <option value="郯城站">郯城站</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 货物信息 -->
+          <div class="quick-section">
+            <div class="quick-section-title"><div class="dot"></div>货物信息</div>
+            <div class="quick-field">
+              <label>货物名称 <span class="req">*</span></label>
+              <input type="text" id="qo-goods-name" placeholder="例如：家具、建材、日用品等">
+            </div>
+            <div class="quick-field">
+              <label>件数 <span class="req">*</span></label>
+              <input type="number" id="qo-goods-qty" placeholder="0" min="1">
+            </div>
+            <div class="quick-field">
+              <label>付款方式</label>
+              <select id="qo-pay-type" onchange="updatePayLabel()">
+                <option value="到付">到付</option>
+                <option value="预付">预付（微信支付）</option>
+              </select>
+            </div>
+            <div class="quick-field">
+              <label>代收款 <span style="font-size:11px;color:#aaa;font-weight:400">（选填）</span></label>
+              <input type="number" id="qo-cod-amount" placeholder="代收货款金额，如无可不填" min="0" step="0.01">
+            </div>
+            <div class="quick-field">
+              <label>备注说明</label>
+              <textarea id="qo-remark" placeholder="易碎、贵重、加急等特殊说明"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quick-submit-bar">
+        <button class="quick-submit-btn" onclick="submitQuickOrder()">确认制单</button>
+      </div>
+    </div>
+
+    </div>
+
+    <!-- ===== SETTLE PAGE (结算页) ===== -->
+    <div class="page hidden" id="page-settle" style="overflow:hidden;padding-bottom:16px">
+      <!-- 顶部渐变 Header -->
+      <div class="settle-header">
+        <div class="settle-header-top">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="back-btn" onclick="gotoTab('page-home')" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+            <div>
+              <div class="settle-header-title">运费结算</div>
+              <div class="settle-header-sub">待结算运单列表</div>
+            </div>
+          </div>
+          <div style="font-size:28px">💰</div>
+        </div>
+        <!-- 统计摘要 -->
+        <div class="settle-stat-row" id="settleStatRow">
+          <div class="settle-stat">
+            <div class="settle-stat-val" id="settleCountVal">0</div>
+            <div class="settle-stat-lbl">待结算笔数</div>
+          </div>
+          <div class="settle-stat">
+            <div class="settle-stat-val" id="settleAmtVal">¥0</div>
+            <div class="settle-stat-lbl">待结算金额</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分类 Tab -->
+      <div class="settle-tabs">
+        <div class="settle-tab active" id="settleTab0" onclick="switchSettleTab(0)">
+          收到·到付 <span class="settle-badge" id="settleBadge0">0</span>
+        </div>
+        <div class="settle-tab" id="settleTab1" onclick="switchSettleTab(1)">
+          寄出·预付 <span class="settle-badge" id="settleBadge1">0</span>
+        </div>
+      </div>
+
+      <!-- 运单列表 -->
+      <div class="settle-list" id="settleList"></div>
+
+      <!-- 底部结算栏 -->
+      <div class="settle-bar">
+        <div class="settle-bar-info">
+          共 <strong id="settleBarCount">0</strong> 笔，合计 <strong id="settleBarAmt">¥0</strong>
+        </div>
+        <button class="settle-all-btn" id="settleAllBtn" onclick="settleAll()">全部结算</button>
+      </div>
+
+    </div>
+
+    <!-- ===== ORDER PAGE ===== -->
+    <div class="page hidden" id="page-order">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <span class="page-subtitle">发货下单</span>
+      </div>
+      <div class="scroll-content">
+        <div class="order-form">
+          <div class="form-section">
+            <div class="form-section-title">发货信息</div>
+            <div class="field">
+              <label>发货方姓名 *</label>
+              <input type="text" placeholder="请输入" value="张明">
+            </div>
+            <div class="field">
+              <label>发货方手机 *</label>
+              <input type="tel" placeholder="手机号" value="137****1234">
+            </div>
+            <div class="field">
+              <label>始发地点</label>
+              <input type="text" value="费县站" readonly>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">收货信息</div>
+            <div class="field">
+              <label>收货方姓名 *</label>
+              <input type="text" placeholder="请输入">
+            </div>
+            <div class="field">
+              <label>收货方手机 *</label>
+              <input type="tel" placeholder="手机号">
+            </div>
+            <div class="field">
+              <label>目的站点 *</label>
+              <select>
+                <option>-- 选择站点 --</option>
+                <option>费县站</option>
+                <option>平邑站</option>
+                <option>蒙阴站</option>
+                <option>沂水站</option>
+                <option>莒南站</option>
+                <option>郯城站</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">货物信息</div>
+            <div class="field">
+              <label>货物名称 *</label>
+              <input type="text" placeholder="品类描述">
+            </div>
+            <div class="field">
+              <label>件数 *</label>
+              <input type="number" placeholder="0">
+            </div>
+            <div class="field">
+              <label>付款方式</label>
+              <select>
+                <option>到付</option>
+                <option>预付</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>备注</label>
+              <input type="text" placeholder="易碎/贵重等特殊说明">
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">费用预估</div>
+            <div class="price-row">
+              <span class="price-label">运费小计</span>
+              <span class="price-value">¥120.00</span>
+            </div>
+            <div class="price-row">
+              <span class="price-label">积分抵扣</span>
+              <span class="price-value" style="color:#16a34a">-¥12.50</span>
+            </div>
+            <div class="price-row">
+              <span class="price-label">余额抵扣</span>
+              <span class="price-value" style="color:#16a34a">-¥47.50</span>
+            </div>
+            <div style="height:1px;background:#f0f0f0;margin:4px 0"></div>
+            <div class="price-row">
+              <span class="price-label" style="font-weight:500">微信支付</span>
+              <span class="price-total">¥60.00</span>
+            </div>
+            <div style="font-size:11px;color:#e8521a;padding:4px 0">* 积分+余额最多抵扣运费的50%，其余须微信支付</div>
+          </div>
+        </div>
+      </div>
+      <div class="submit-bar">
+        <button class="submit-btn" onclick="submitOrder()">确认下单 · 微信支付 ¥60.00</button>
+      </div>
+    </div>
+
+    <!-- ===== TRACK PAGE ===== -->
+    <div class="page hidden" id="page-track">
+      <div class="settle-header">
+        <div class="settle-header-top">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="back-btn" onclick="gotoTab('page-home')" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+            <div>
+              <div class="settle-header-title">物流跟踪</div>
+              <div class="settle-header-sub">运单实时状态</div>
+            </div>
+          </div>
+          <div style="font-size:28px">📍</div>
+        </div>
+        <!-- 统计摘要 -->
+        <div class="settle-stat-row" id="trackStatRow">
+          <div class="settle-stat">
+            <div class="settle-stat-val" id="trackCountVal">0</div>
+            <div class="settle-stat-lbl">跟踪运单数</div>
+          </div>
+          <div class="settle-stat">
+            <div class="settle-stat-val" id="trackFeeVal">¥0</div>
+            <div class="settle-stat-lbl">运费总额</div>
+          </div>
+        </div>
+      </div>
+      <div class="track-tabs">
+        <div id="trackTabRecv" class="track-tab active" onclick="switchTrackTab(0)">
+          收入 <span class="settle-badge" id="trackBadge0">0</span>
+        </div>
+        <div id="trackTabSend" class="track-tab" onclick="switchTrackTab(1)">
+          发出 <span class="settle-badge" id="trackBadge1">0</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px 0;flex-shrink:0">
+        <span style="font-size:12px;color:#aaa" id="trackCount"></span>
+      </div>
+      <div style="padding:8px 12px 12px" id="trackList"></div>
+    </div>
+
+    <!-- ===== TRACK DETAIL PAGE ===== -->
+    <div class="page hidden" id="page-track-detail">
+      <div class="settle-header">
+        <div class="settle-header-top">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+            <div>
+              <div class="settle-header-title">物流跟踪</div>
+              <div class="settle-header-sub">运单实时状态</div>
+            </div>
+          </div>
+          <div style="font-size:28px">📍</div>
+        </div>
+      </div>
+      <div class="scroll-content" id="trackDetailContent"></div>
+    </div>
+
+    <!-- ===== SIGNIN PAGE ===== -->
+    <div class="page hidden" id="page-signin">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <span class="page-subtitle">每日签到</span>
+      </div>
+      <div class="scroll-content" style="padding:16px">
+        <div style="background:linear-gradient(135deg,#f97316,#e8521a);border-radius:14px;padding:20px;color:#fff;margin-bottom:12px">
+          <div style="font-size:16px;font-weight:600;margin-bottom:6px">连续签到 3 天</div>
+          <div style="font-size:13px;opacity:0.85;margin-bottom:16px">每日签到得 ¥0.5 积分，中断则清零</div>
+          <div style="display:flex;gap:6px;margin-bottom:16px">
+            <div style="width:36px;height:44px;border-radius:8px;background:rgba(255,255,255,0.35);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px"><span style="font-size:9px">周一</span>✓</div>
+            <div style="width:36px;height:44px;border-radius:8px;background:rgba(255,255,255,0.35);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px"><span style="font-size:9px">周二</span>✓</div>
+            <div style="width:36px;height:44px;border-radius:8px;background:rgba(255,255,255,0.35);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px"><span style="font-size:9px">周三</span>✓</div>
+            <div style="width:36px;height:44px;border-radius:8px;background:#fff;color:#e8521a;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px"><span style="font-size:9px">今日</span>签到</div>
+            <div style="width:36px;height:44px;border-radius:8px;background:rgba(255,255,255,0.15);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px;opacity:0.5"><span style="font-size:9px">周五</span>+0.5</div>
+            <div style="width:36px;height:44px;border-radius:8px;background:rgba(255,255,255,0.15);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px;opacity:0.5"><span style="font-size:9px">周六</span>+0.5</div>
+            <div style="width:36px;height:44px;border-radius:8px;background:rgba(255,255,255,0.15);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px;opacity:0.5"><span style="font-size:9px">周日</span>+0.5</div>
+          </div>
+          <button onclick="doSignin()" style="background:#fff;color:#e8521a;border:none;border-radius:20px;padding:10px 28px;font-size:14px;font-weight:600;cursor:pointer">签到领积分 +¥0.5</button>
+          <div style="font-size:12px;opacity:0.7;margin-top:10px">已累计积分：¥12.50 | 中断则未使用积分全部清零</div>
+        </div>
+        <div style="background:#fff;border-radius:12px;padding:16px">
+          <div style="font-size:14px;font-weight:500;margin-bottom:12px">签到规则</div>
+          <div style="font-size:13px;color:#666;line-height:1.9">
+            <div>1. 每日可签到一次，获得 ¥0.5 积分</div>
+            <div>2. 积分可抵扣运费，每次最多抵扣50%</div>
+            <div>3. 签到一旦中断，未使用的积分全部清零</div>
+            <div>4. 积分与余额合计不超过当日运费的50%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LOTTERY PAGE ===== -->
+    <div class="page hidden" id="page-lottery">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <span class="page-subtitle">每日抽奖</span>
+      </div>
+      <div class="scroll-content" style="padding:16px">
+        <div class="lottery-card">
+          <div class="lottery-title">🎰 抽奖免当日运费</div>
+          <div style="font-size:12px;color:#888;margin-bottom:16px">当日订单付款后可参与，中奖后运费自动充入余额</div>
+          <div class="lottery-wheel" onclick="doLottery()">
+            <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:20px">▼</div>
+            <div class="lottery-center">点击<br>抽奖</div>
+          </div>
+          <div class="lottery-desc" id="lotteryResult">今日付款后可参与 · 每日1次机会</div>
+        </div>
+
+        <div style="background:#fff;border-radius:12px;padding:16px;margin-top:12px">
+          <div style="font-size:14px;font-weight:500;margin-bottom:12px">抽奖规则说明</div>
+          <div style="font-size:13px;color:#666;line-height:1.8">
+            <div>1. 当日有付款订单后即可参与抽奖</div>
+            <div>2. 每用户每日可抽奖 1 次</div>
+            <div>3. 中奖概率约 10%</div>
+            <div>4. 中奖后将当日所有运费总额自动充入账户余额</div>
+            <div>5. 余额可在下次下单时抵扣运费（最多抵扣50%）</div>
+          </div>
+        </div>
+
+        <div style="background:#fff;border-radius:12px;padding:16px;margin-top:12px">
+          <div style="font-size:14px;font-weight:500;margin-bottom:12px">历史记录</div>
+          <div id="lotteryHistory">
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f8f8f8;font-size:13px">
+              <span style="color:#888">2026-05-04</span>
+              <span style="color:#aaa">很遗憾，未中奖</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f8f8f8;font-size:13px">
+              <span style="color:#888">2026-04-28</span>
+              <span style="color:#16a34a">🎉 中奖！¥120 已充入余额</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f8f8f8;font-size:13px">
+              <span style="color:#888">2026-04-22</span>
+              <span style="color:#aaa">很遗憾，未中奖</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PROFILE PAGE ===== -->
+    <div class="page hidden" id="page-profile">
+      <div class="scroll-content">
+        <div class="profile-header">
+          <div class="profile-avatar">张</div>
+          <div class="profile-name">张明</div>
+          <div class="profile-info">137****1234 · 发货用户</div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="pstat">
+            <div class="pstat-val" id="profile-balance-val">¥80.00</div>
+            <div class="pstat-lbl">余额</div>
+          </div>
+          <div class="pstat">
+            <div class="pstat-val" id="profile-points-val">¥12.50</div>
+            <div class="pstat-lbl">积分</div>
+          </div>
+          <div class="pstat">
+            <div class="pstat-val" id="profile-waybills-val">0</div>
+            <div class="pstat-lbl">运单</div>
+          </div>
+        </div>
+
+        <div style="margin:16px 12px 0;background:#fff;border-radius:12px;padding:14px 16px">
+          <div style="font-size:14px;font-weight:500;margin-bottom:8px">签到状态</div>
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span style="color:#888">连续签到</span><span style="color:#e8521a;font-weight:500">3天</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px">
+            <span style="color:#888">累计积分</span><span id="profile-points-checkin">¥12.50</span>
+          </div>
+        </div>
+
+        <div class="menu-list">
+          <div class="menu-item" onclick="openProfileEdit()">
+            <span class="menu-icon">👤</span>
+            <span class="menu-text">个人信息</span>
+            <span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="gotoPage('page-gborders');checkAutoReceive();renderGbOrderList()">
+            <span class="menu-icon">🛒</span>
+            <span class="menu-text">带货订单</span>
+            <span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="gotoPage('page-pay');initRechargePage()">
+            <span class="menu-icon">💳</span>
+            <span class="menu-text">余额充值</span>
+            <span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="gotoPage('page-balancelog');renderBalanceLog()">
+            <span class="menu-icon">🧾</span>
+            <span class="menu-text">余额明细</span>
+            <span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="gotoPage('page-pointlog');renderPointLog()">
+            <span class="menu-icon">📋</span>
+            <span class="menu-text">积分明细</span>
+            <span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="gotoPage('page-waybills');renderWaybillList()">
+            <span class="menu-icon">📦</span>
+            <span class="menu-text">运单明细</span>
+            <span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="gotoPage('page-customers');renderCustomerList()">
+            <span class="menu-icon">📇</span>
+            <span class="menu-text">客户明细</span>
+            <span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="gotoPage('page-contact');renderContactPage()">
+            <span class="menu-icon">📞</span>
+            <span class="menu-text">联系客服</span>
+            <span class="menu-arrow">›</span>
+          </div>
+        </div>
+
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== RECHARGE PAGE ===== -->
+    <div class="page hidden" id="page-pay">
+      <div class="settle-header">
+        <div class="settle-header-top">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+            <div>
+              <div class="settle-header-title">余额充值</div>
+              <div class="settle-header-sub">微信支付充值，即时到账</div>
+            </div>
+          </div>
+          <div style="font-size:28px">💳</div>
+        </div>
+        <!-- 当前余额展示 -->
+        <div style="background:rgba(255,255,255,0.15);border-radius:12px;padding:12px 16px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">当前余额</div>
+            <div style="font-size:26px;font-weight:700;color:#fff" id="recharge-cur-balance">¥80.00</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">赠送比例</div>
+            <div style="font-size:14px;color:#ffe082;font-weight:600" id="recharge-rate-badge">充100送10%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-content" style="padding:14px 12px 24px">
+
+        <!-- 活动说明 -->
+        <div id="recharge-promo-banner" style="background:linear-gradient(135deg,#fff8e1,#fff3cd);border:1px solid #ffe082;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px">
+          <div style="font-size:22px">🎁</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#b45309" id="recharge-promo-title">充值赠送活动进行中</div>
+            <div style="font-size:12px;color:#92400e;margin-top:2px" id="recharge-promo-desc">充值100元，到账110元，多充多送！</div>
+          </div>
+        </div>
+
+        <!-- 快捷金额 -->
+        <div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
+          <div style="font-size:13px;font-weight:600;color:#1a1a2e;margin-bottom:12px">选择充值金额</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px" id="recharge-presets">
+            <!-- JS renders -->
+          </div>
+
+          <!-- 自定义金额 -->
+          <div style="margin-top:14px;border-top:1px solid #f5f5f5;padding-top:14px">
+            <div style="font-size:13px;color:#888;margin-bottom:8px">自定义金额（元）</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="flex:1;display:flex;align-items:center;background:#f7f7f7;border-radius:8px;padding:0 12px;height:42px;border:1.5px solid #f0f0f0" id="recharge-custom-wrap">
+                <span style="font-size:16px;color:#888;margin-right:6px">¥</span>
+                <input id="recharge-custom-input" type="number" placeholder="请输入金额" min="1"
+                  style="flex:1;border:none;background:transparent;font-size:16px;color:#1a1a2e;outline:none"
+                  oninput="onRechargeCustomInput()" onfocus="document.getElementById('recharge-custom-wrap').style.borderColor='#e8521a'" onblur="document.getElementById('recharge-custom-wrap').style.borderColor='#f0f0f0'">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 充值预览 -->
+        <div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06)" id="recharge-preview-card">
+          <div style="font-size:13px;font-weight:600;color:#1a1a2e;margin-bottom:12px">充值明细</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f5f5f5">
+            <span style="font-size:13px;color:#888">微信支付金额</span>
+            <span style="font-size:16px;font-weight:600;color:#1a1a2e" id="preview-pay-amt">¥0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f5f5f5">
+            <span style="font-size:13px;color:#888">赠送金额</span>
+            <span style="font-size:14px;font-weight:600;color:#16a34a" id="preview-gift-amt">+¥0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 0">
+            <span style="font-size:14px;font-weight:500">到账余额</span>
+            <span style="font-size:20px;font-weight:700;color:#e8521a" id="preview-credit-amt">¥0.00</span>
+          </div>
+        </div>
+
+        <!-- 充值记录 -->
+        <div style="background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
+          <div style="font-size:13px;font-weight:600;color:#1a1a2e;margin-bottom:10px">充值记录</div>
+          <div id="recharge-log-list">
+            <div style="text-align:center;padding:20px 0;color:#ccc;font-size:13px">暂无充值记录</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-bar">
+        <button class="submit-btn" id="recharge-submit-btn" onclick="doRecharge()" style="opacity:0.5;pointer-events:none">请选择或输入充值金额</button>
+      </div>
+    </div>
+
+    <!-- ===== POINT LOG PAGE ===== -->
+    <div class="page hidden" id="page-pointlog">
+      <div class="settle-header">
+        <div class="settle-header-top">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+            <div>
+              <div class="settle-header-title">积分明细</div>
+              <div class="settle-header-sub">积分变动记录</div>
+            </div>
+          </div>
+          <div style="font-size:28px">📋</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.15);border-radius:12px;padding:12px 16px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">当前积分</div>
+            <div style="font-size:26px;font-weight:700;color:#fff" id="pointlog-cur-points">12.5</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">累计获得</div>
+            <div style="font-size:16px;color:#ffe082;font-weight:600" id="pointlog-total-in">+5.0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-content" style="padding:14px 12px 24px">
+        <div style="background:#fff;border-radius:12px;padding:16px 0;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
+          <div style="font-size:13px;font-weight:600;color:#1a1a2e;padding:0 16px;margin-bottom:6px">变动记录</div>
+          <div id="pointlog-list">
+            <!-- JS renders -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BALANCE LOG PAGE ===== -->
+    <div class="page hidden" id="page-balancelog">
+      <div class="settle-header">
+        <div class="settle-header-top">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+            <div>
+              <div class="settle-header-title">余额明细</div>
+              <div class="settle-header-sub">余额变动记录</div>
+            </div>
+          </div>
+          <div style="font-size:28px">🧾</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.15);border-radius:12px;padding:12px 16px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">当前余额</div>
+            <div style="font-size:26px;font-weight:700;color:#fff" id="balancelog-cur-balance">¥80.00</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">累计充值</div>
+            <div style="font-size:16px;color:#ffe082;font-weight:600" id="balancelog-total-in">¥0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-content" style="padding:14px 12px 24px">
+        <div style="background:#fff;border-radius:12px;padding:16px 0;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
+          <div style="font-size:13px;font-weight:600;color:#1a1a2e;padding:0 16px;margin-bottom:6px">变动记录</div>
+          <div id="balancelog-list">
+            <!-- JS renders -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== WAYBILL LIST PAGE ===== -->
+    <div class="page hidden" id="page-waybills">
+      <div class="settle-header">
+        <div class="settle-header-top">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+            <div>
+              <div class="settle-header-title">运单明细</div>
+              <div class="settle-header-sub">全部运单记录</div>
+            </div>
+          </div>
+          <div style="font-size:28px">📦</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.15);border-radius:12px;padding:12px 16px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">总运单</div>
+            <div style="font-size:26px;font-weight:700;color:#fff" id="waybill-total-count">0</div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <div style="text-align:center">
+              <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">发出</div>
+              <div style="font-size:18px;color:#8bc34a;font-weight:600" id="waybill-send-count">0</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">收入</div>
+              <div style="font-size:18px;color:#42a5f5;font-weight:600" id="waybill-recv-count">0</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">运费总额</div>
+              <div style="font-size:18px;color:#ffe082;font-weight:600" id="waybill-total-fee">¥0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 筛选Tab -->
+      <div style="background:#fff;padding:8px 12px;display:flex;gap:8px;flex-shrink:0;border-bottom:1px solid #f0f0f0">
+        <div class="waybill-tab active" onclick="filterWaybills('all')" id="wtab-all">全部</div>
+        <div class="waybill-tab" onclick="filterWaybills('send')" id="wtab-send">发出运单</div>
+        <div class="waybill-tab" onclick="filterWaybills('recv')" id="wtab-recv">收入运单</div>
+      </div>
+
+      <div class="scroll-content" style="padding:12px 12px 24px">
+        <div id="waybill-list">
+          <!-- JS renders -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CUSTOMER LIST PAGE ===== -->
+    <div class="page hidden" id="page-customers">
+      <div class="settle-header">
+        <div class="settle-header-top">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+            <div>
+              <div class="settle-header-title">客户明细</div>
+              <div class="settle-header-sub">往来客户信息管理</div>
+            </div>
+          </div>
+          <div style="font-size:28px">📇</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.15);border-radius:12px;padding:12px 16px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">总客户</div>
+            <div style="font-size:26px;font-weight:700;color:#fff" id="cust-total-count">0</div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <div style="text-align:center">
+              <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">发货</div>
+              <div style="font-size:18px;color:#42a5f5;font-weight:600" id="cust-send-count">0</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:2px">收货</div>
+              <div style="font-size:18px;color:#8bc34a;font-weight:600" id="cust-recv-count">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 搜索 + 添加 -->
+      <div style="background:#fff;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-shrink:0;border-bottom:1px solid #f0f0f0">
+        <div style="flex:1;position:relative">
+          <input id="cust-search-input" type="text" placeholder="搜索客户姓名/电话/站点/地址" oninput="searchCustomers()" style="width:100%;padding:10px 12px 10px 36px;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;outline:none;background:#f8f9fb">
+          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:#bbb">🔍</span>
+        </div>
+        <button onclick="openCustomerEdit()" style="background:linear-gradient(135deg,#e8521a,#ff6b35);color:#fff;border:none;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0">+ 添加</button>
+      </div>
+
+      <div class="scroll-content" style="padding:12px 12px 24px">
+        <div id="customer-list">
+          <!-- JS renders -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 客户编辑弹窗 -->
+    <div class="modal" id="customerEditModal" style="display:none">
+      <div class="modal-mask" onclick="closeCustomerEdit()"></div>
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;width:320px;z-index:201;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3);max-height:90vh;overflow-y:auto">
+        <div style="background:linear-gradient(135deg,#e8521a,#ff6b35);padding:16px 20px;color:#fff">
+          <div style="font-size:16px;font-weight:600" id="cust-modal-title">添加客户</div>
+        </div>
+        <div style="padding:16px 20px">
+          <div style="margin-bottom:12px">
+            <label style="font-size:12px;color:#888;display:block;margin-bottom:4px">姓名 <span style="color:#e8521a">*</span></label>
+            <input id="cust-edit-name" type="text" placeholder="客户姓名" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none">
+          </div>
+          <div style="margin-bottom:12px">
+            <label style="font-size:12px;color:#888;display:block;margin-bottom:4px">电话 <span style="color:#e8521a">*</span></label>
+            <input id="cust-edit-phone" type="text" placeholder="手机号" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none">
+          </div>
+          <div style="margin-bottom:12px">
+            <label style="font-size:12px;color:#888;display:block;margin-bottom:4px">地址</label>
+            <input id="cust-edit-addr" type="text" placeholder="详细地址" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none">
+          </div>
+          <div style="margin-bottom:12px">
+            <label style="font-size:12px;color:#888;display:block;margin-bottom:4px">所属站点</label>
+            <select id="cust-edit-station" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none;appearance:auto;background:#fff">
+              <option value="">请选择站点</option>
+              <option value="临沂总仓">临沂总仓</option>
+              <option value="平邑站">平邑站</option>
+              <option value="蒙阴站">蒙阴站</option>
+              <option value="沂水站">沂水站</option>
+              <option value="莒南站">莒南站</option>
+              <option value="费县站">费县站</option>
+              <option value="其他站点">其他站点</option>
+            </select>
+          </div>
+          <div style="margin-bottom:16px">
+            <label style="font-size:12px;color:#888;display:block;margin-bottom:4px">类型</label>
+            <div style="display:flex;gap:8px">
+              <div id="cust-type-send" onclick="setCustType('send')" style="flex:1;padding:10px;text-align:center;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;cursor:pointer;color:#888">发货客户</div>
+              <div id="cust-type-recv" onclick="setCustType('recv')" style="flex:1;padding:10px;text-align:center;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;cursor:pointer;color:#888">收货客户</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button onclick="closeCustomerEdit()" style="flex:1;padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8f9fb;font-size:14px;cursor:pointer;color:#666">取消</button>
+            <button onclick="saveCustomer()" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#e8521a,#ff6b35);color:#fff;font-size:14px;font-weight:500;cursor:pointer">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 自定义确认弹窗 -->
+    <div id="customConfirm" style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;z-index:300">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4)" onclick="hideConfirm()"></div>
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:14px;width:280px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3);z-index:301;max-height:85vh;overflow-y:auto">
+        <div style="padding:24px 20px 20px;text-align:center">
+          <div style="font-size:40px;margin-bottom:10px">⚠️</div>
+          <div id="confirm-msg" style="font-size:14px;color:#333;line-height:1.7"></div>
+        </div>
+        <div style="display:flex;border-top:1px solid #f0f0f0">
+          <button onclick="hideConfirm()" style="flex:1;padding:14px;border:none;border-right:1px solid #f0f0f0;background:#f8f9fb;font-size:15px;color:#666;cursor:pointer;border-radius:0">取消</button>
+          <button onclick="confirmOK()" style="flex:1;padding:14px;border:none;background:#e8521a;font-size:15px;font-weight:600;color:#fff;cursor:pointer;border-radius:0">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CONTACT PAGE ===== -->
+    <div class="page hidden" id="page-contact">
+      <div class="settle-header">
+        <div class="settle-header-top">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+            <div>
+              <div class="settle-header-title">联系客服</div>
+              <div class="settle-header-sub">站点管理员联系方式</div>
+            </div>
+          </div>
+          <div style="font-size:28px">📞</div>
+        </div>
+      </div>
+
+      <div class="scroll-content" style="padding:16px 12px 24px">
+        <!-- 二维码区域 -->
+        <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);text-align:center;margin-bottom:16px">
+          <div style="font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:4px;text-align:center">微信扫码联系</div>
+          <div style="font-size:12px;color:#999;margin-bottom:16px;text-align:center">添加站点管理员企业微信</div>
+          <div id="contact-qr-wrapper" style="width:200px;height:200px;margin:0 auto;border-radius:12px;background:#f7f7f7;display:flex;align-items:center;justify-content:center;overflow:hidden">
+            <div id="contact-qr-placeholder" style="text-align:center;color:#ccc">
+              <div style="font-size:48px;margin-bottom:8px">📷</div>
+              <div style="font-size:12px">暂未设置二维码</div>
+            </div>
+            <img id="contact-qr-img" src="" alt="微信二维码" style="width:100%;height:100%;object-fit:cover;display:none">
+          </div>
+          <div style="font-size:11px;color:#aaa;margin-top:12px">长按识别二维码添加好友</div>
+        </div>
+
+        <!-- 电话区域 -->
+        <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+          <div style="font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:4px">电话联系</div>
+          <div style="font-size:12px;color:#999;margin-bottom:16px">点击号码直接拨打</div>
+          <a id="contact-phone-link" href="tel:" style="display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#e8521a,#ff6b35);color:#fff;padding:14px 24px;border-radius:12px;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:1px">
+            <span>📞</span>
+            <span id="contact-phone-text">暂未设置</span>
+          </a>
+          <div style="font-size:11px;color:#aaa;text-align:center;margin-top:12px">工作时间：周一至周六 8:00 - 18:00</div>
+        </div>
+
+        <!-- 站点信息 -->
+        <div style="background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-top:16px;text-align:center">
+          <div style="font-size:12px;color:#aaa">当前站点</div>
+          <div style="font-size:16px;font-weight:600;color:#e8521a;margin-top:4px" id="contact-station-name">费县站</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== GROUP BUY LIST PAGE ===== -->
+    <div class="page hidden" id="page-grouplist">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <span class="page-subtitle">溯源带货</span>
+      </div>
+      <div class="gb-filter" id="gbFilter">
+        <div class="gb-filter-tag active" onclick="filterGb('all')">全部</div>
+      </div>
+      <div class="scroll-content">
+        <div class="gb-list">
+          <div class="gb-product-grid" id="gbProductGrid">
+            <!-- JS renders -->
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== WINNERS LIST PAGE ===== -->
+    <div class="page hidden" id="page-winners">
+      <div style="background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <span class="page-subtitle" id="winnersPageTitle">中奖公开榜</span>
+      </div>
+      <div style="background:linear-gradient(135deg,#1a2238 0%,#2d3a5e 100%);padding:20px 16px;color:#fff;text-align:center">
+        <div style="font-size:28px;font-weight:700" id="winnersTotalAmount">¥0</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:4px">本站累计免运费金额</div>
+      </div>
+      <div class="winners-stats" id="winnersStats">
+        <!-- JS renders -->
+      </div>
+      <div style="padding:0 12px 8px;font-size:14px;font-weight:500;color:#333">全部中奖记录</div>
+      <div style="background:#fff;border-radius:12px;margin:0 12px 12px;overflow:hidden" id="winnersFullList">
+        <!-- JS renders -->
+      </div>
+    </div>
+
+    <!-- ===== GROUP BUY DETAIL PAGE ===== -->
+    <div class="page hidden" id="page-gbdetail">
+      <div style="position:absolute;top:0;left:0;right:0;z-index:10;background:#fff;display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <span class="page-subtitle">商品详情</span>
+      </div>
+      <div class="scroll-content" style="padding-top:0">
+        <div id="gbDetailContent">
+          <!-- JS renders -->
+        </div>
+      </div>
+      <div style="background:#fff;padding:10px 16px;border-top:1px solid #f0f0f0;display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <div style="flex:1;text-align:right">
+          <div style="font-size:11px;color:#888">总价</div>
+          <div style="font-size:20px;font-weight:700;color:#e8521a" id="gbDetailBarPrice">--</div>
+        </div>
+        <button id="btnJoinGroup" onclick="doBuyNow()" style="background:#e8521a;color:#fff;border:none;border-radius:24px;padding:14px 28px;font-size:15px;font-weight:600;cursor:pointer;flex-shrink:0">立即购买</button>
+      </div>
+    </div>
+
+    <!-- ===== GROUP BUY ORDERS PAGE ===== -->
+    <div class="page hidden" id="page-gborders">
+      <div class="settle-header">
+        <div class="settle-header-top">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+            <div>
+              <div class="settle-header-title">带货订单</div>
+              <div class="settle-header-sub">带货商品购买记录</div>
+            </div>
+          </div>
+          <div style="font-size:28px">🛒</div>
+        </div>
+        <div class="settle-stat-row">
+          <div class="settle-stat">
+            <div class="settle-stat-val" id="gbOrderCountVal">0</div>
+            <div class="settle-stat-lbl">订单数</div>
+          </div>
+          <div class="settle-stat">
+            <div class="settle-stat-val" id="gbOrderAmtVal">¥0</div>
+            <div class="settle-stat-lbl">累计消费</div>
+          </div>
+        </div>
+      </div>
+      <!-- Tab栏：待发货 / 已发货 / 已完成 / 全部 -->
+      <div class="track-tabs">
+        <div id="gbOrderTab0" class="track-tab active" onclick="switchGbOrderTab(0)">待发货</div>
+        <div id="gbOrderTab1" class="track-tab" onclick="switchGbOrderTab(1)">已发货</div>
+        <div id="gbOrderTab2" class="track-tab" onclick="switchGbOrderTab(2)">已完成</div>
+        <div id="gbOrderTab3" class="track-tab" onclick="switchGbOrderTab(3)">全部</div>
+      </div>
+      <div class="scroll-content" style="padding:10px 12px 12px" id="gbOrderList"></div>
+    </div>
+
+    <!-- ===== Global Bottom Tab ===== -->
+    <div class="bottom-tab">
+      <div class="tab-item active" onclick="gotoTab('page-home')">
+        <span class="tab-icon">🏠</span>
+        <span class="tab-label">首页</span>
+      </div>
+      <div class="tab-item" onclick="gotoSettle()">
+        <span class="tab-icon">💰</span>
+        <span class="tab-label">结算</span>
+      </div>
+      <div class="tab-item" onclick="gotoTab('page-track')">
+        <span class="tab-icon">📍</span>
+        <span class="tab-label">跟踪</span>
+      </div>
+      <div class="tab-item" onclick="gotoTab('page-profile')">
+        <span class="tab-icon">👤</span>
+        <span class="tab-label">我的</span>
+      </div>
+    </div>
+
+  <!-- 购买确认弹窗 -->
+  <div id="gbPopup" style="display:none;position:absolute;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,0.4);border-radius:0 0 32px 32px" onclick="closeGbConfirm()">
+    <div id="gbPopupCard" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.2)" onclick="event.stopPropagation()">
+      <div style="padding:16px 20px 0;text-align:center">
+        <div style="font-size:40px;margin-bottom:8px" id="gbPopupThumb"></div>
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:4px" id="gbPopupName"></div>
+      </div>
+      <div style="margin:12px 16px;background:#f8f9fb;border-radius:10px;padding:14px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;color:#888">单价</span><span style="font-size:14px;color:#333" id="gbPopupUnitPrice"></span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;color:#888">数量</span><span style="font-size:14px;color:#333;font-weight:600" id="gbPopupQty"></span></div>
+        <div style="display:flex;justify-content:space-between"><span style="font-size:13px;color:#888">收货</span><span style="font-size:12px;color:#666;text-align:right;max-width:65%" id="gbPopupAddr"></span></div>
+      </div>
+      <div style="display:flex;padding:14px 16px 18px;gap:10px">
+        <button onclick="closeGbConfirm()" style="flex:1;padding:11px;border:none;border-radius:10px;background:#f5f5f5;color:#666;font-size:15px;font-weight:600;cursor:pointer">取消</button>
+        <button id="gbPopupPayBtn" onclick="confirmBuyOrder()" style="flex:1;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#07c160,#06ae56);color:#fff;font-size:15px;font-weight:600;cursor:pointer">微信支付 ¥<span id="gbPopupPayPrice"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 结算确认弹窗 ===== -->
+  <div id="settleConfirmMask" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:999;border-radius:0 0 32px 32px" onclick="settleConfirmCancel()">
+    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:280px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.25)" onclick="event.stopPropagation()">
+      <!-- 标题 -->
+      <div style="padding:20px 20px 12px;text-align:center;border-bottom:1px solid #f0f0f0">
+        <div style="font-size:28px;margin-bottom:6px" id="settleConfirmIcon">💰</div>
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e" id="settleConfirmTitle">确认结算</div>
+      </div>
+      <!-- 内容 -->
+      <div style="padding:16px 20px" id="settleConfirmBody"></div>
+      <!-- 按钮 -->
+      <div style="display:flex;padding:0 16px 18px;gap:10px">
+        <button onclick="settleConfirmCancel()" style="flex:1;padding:11px;border:none;border-radius:10px;background:#f5f5f5;color:#666;font-size:15px;font-weight:600;cursor:pointer">取消</button>
+        <button onclick="settleConfirmOk()" style="flex:1;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#e8521a,#ff6b35);color:#fff;font-size:15px;font-weight:600;cursor:pointer">确认支付</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 结算成功弹窗 ===== -->
+  <div id="settleSuccessMask" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:999;border-radius:0 0 32px 32px" onclick="closeSettleSuccess()">
+    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:260px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.25);text-align:center;padding:28px 20px" onclick="event.stopPropagation()">
+      <div style="font-size:52px;margin-bottom:10px">✅</div>
+      <div style="font-size:17px;font-weight:700;color:#1a1a2e;margin-bottom:8px">结算成功</div>
+      <div style="font-size:13px;color:#666;line-height:1.7" id="settleSuccessBody"></div>
+      <button onclick="closeSettleSuccess()" style="margin-top:18px;width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#e8521a,#ff6b35);color:#fff;font-size:15px;font-weight:600;cursor:pointer">完成</button>
+    </div>
+  </div>
+
+  <!-- ===== 个人信息编辑弹窗 ===== -->
+  <div id="profileEditMask" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:999;border-radius:0 0 32px 32px" onclick="closeProfileEdit()">
+    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.25)" onclick="event.stopPropagation()">
+      <div style="padding:18px 20px 12px;text-align:center;border-bottom:1px solid #f0f0f0">
+        <div style="font-size:28px;margin-bottom:4px">👤</div>
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e">个人信息</div>
+      </div>
+      <div style="padding:16px 20px">
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:#888;margin-bottom:4px">姓名</div>
+          <input id="pe-name" type="text" style="width:100%;padding:10px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:14px;box-sizing:border-box" placeholder="请输入姓名">
+        </div>
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:#888;margin-bottom:4px">手机号</div>
+          <input id="pe-phone" type="text" style="width:100%;padding:10px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:14px;box-sizing:border-box" placeholder="请输入手机号">
+        </div>
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:#888;margin-bottom:4px">收货地址</div>
+          <input id="pe-addr" type="text" style="width:100%;padding:10px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:14px;box-sizing:border-box" placeholder="请输入收货地址">
+        </div>
+        <div style="margin-bottom:4px">
+          <div style="font-size:12px;color:#888;margin-bottom:4px">所属站点</div>
+          <input id="pe-station" type="text" style="width:100%;padding:10px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:14px;box-sizing:border-box;background:#f5f7fa;color:#555" readonly placeholder="站点">
+          <div style="font-size:10px;color:#aaa;margin-top:3px">站点由管理员分配，不可自行修改</div>
+        </div>
+      </div>
+      <div style="display:flex;padding:0 16px 18px;gap:10px">
+        <button onclick="closeProfileEdit()" style="flex:1;padding:11px;border:none;border-radius:10px;background:#f5f5f5;color:#666;font-size:15px;font-weight:600;cursor:pointer">取消</button>
+        <button onclick="saveProfile()" style="flex:1;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#e8521a,#ff6b35);color:#fff;font-size:15px;font-weight:600;cursor:pointer">保存</button>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+</div>
+
+<script>
+// 全局错误捕获——调试用，定位后可删除
+window.onerror = function(msg, url, line, col, err) {
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#ff4444;color:#fff;padding:12px 16px;font-size:13px;z-index:99999;word-break:break-all;font-family:monospace';
+  d.textContent = 'JS ERROR: ' + msg + ' (line ' + line + ', col ' + col + ')';
+  document.body.appendChild(d);
+  return false;
+};
+
+// ===== 商品数据 =====
+// 默认商品（内置种子数据）
+const _defaultGbProducts = [
+  { id:1, name:'日照绿茶·明前龙井', category:['茶叶','绿茶'], emoji:'🍵', desc:'山东日照核心产区，清明前采摘，汤色翠绿，回甘持久', price:68, origPrice:128, sold:356, target:500, specs:['100g/盒','250g/盒','500g/盒'], detail:'产自山东日照市岚山区，海拔300米以上茶园。清明前嫩芽手工采摘，传统炒青工艺，茶汤碧绿清澈，口感鲜爽回甘。富含茶多酚和氨基酸，是日常饮用的健康之选。', imgs:['🍵','🌿','🍵'], endTime:'2026-05-28T23:59:59' },
+  { id:2, name:'沂蒙红茶·金骏眉', category:['茶叶','红茶'], emoji:'🍵', desc:'临沂沂蒙山区高山红茶，蜜香浓郁，滋味醇厚', price:88, origPrice:168, sold:243, target:400, specs:['100g/罐','250g/罐'], detail:'精选沂蒙山区海拔600米以上茶园一芽二叶，传统发酵工艺，干茶金毫显露，冲泡后汤色红亮，带有天然蜜香和果香，口感醇厚顺滑。适合秋冬温饮，养胃暖身。', imgs:['🍵','🍁','🍵'], endTime:'2026-05-28T23:59:59' },
+  { id:3, name:'蒙山金银花茶', category:['茶叶','花茶'], emoji:'🌸', desc:'蒙山野生金银花，清热解暑，花香宜人', price:39, origPrice:68, sold:528, target:800, specs:['80g/袋','160g/袋'], detail:'采摘自蒙山国家森林公园野生金银花，清晨带露采摘，自然晾晒干燥。花香浓郁，汤色金黄，清热解毒，特别适合夏季饮用。可搭配冰糖、枸杞一同冲泡。', imgs:['🌸','🌼','🌸'], endTime:'2026-05-28T23:59:59' },
+  { id:4, name:'平邑金银花·特级', category:['茶叶','花茶'], emoji:'🌼', desc:'中国金银花之乡，特级干花，朵大饱满', price:45, origPrice:88, sold:189, target:300, specs:['100g/罐','200g/罐','500g/罐'], detail:'平邑县为"中国金银花之乡"，这里的金银花以绿原酸含量高、花朵大而饱满著称。特级花蕾，色白微黄，香气清雅，泡水后口感甘甜，是居家常备养生茶饮。', imgs:['🌼','🌿','🌼'], endTime:'2026-05-28T23:59:59' },
+  { id:5, name:'临沂煎饼礼盒装', category:['日用品'], emoji:'🥞', desc:'传统手工煎饼，薄脆酥香，山东特产', price:29, origPrice:52, sold:672, target:1000, specs:['5包/盒','10包/盒'], detail:'采用传统石磨工艺，精选玉米、小米、大豆三种谷物，纯手工摊制。薄如蝉翼，口感酥脆，可直接食用或搭配大葱、酱料。真空包装锁鲜，礼盒装适合馈赠亲友。', imgs:['🥞','🌽','🥞'], endTime:'2026-05-28T23:59:59' },
+  { id:6, name:'蒙山蜂蜜·土蜂蜜', category:['日用品'], emoji:'🍯', desc:'蒙山深山土蜂蜜，天然纯正，回味悠长', price:58, origPrice:108, sold:167, target:300, specs:['500g/瓶','1000g/瓶'], detail:'蒙山深山养蜂基地直供，蜂群采集百花精华，自然成熟封盖后割蜜。色泽琥珀，口感醇厚，带有淡淡的花香。无添加、无浓缩，保留了蜂蜜的全部营养成分。', imgs:['🍯','🐝','🍯'], endTime:'2026-05-28T23:59:59' },
+  { id:7, name:'沂蒙老区花生油', category:['日用品'], emoji:'🥜', desc:'沂蒙老区古法压榨花生油，香浓纯正', price:79, origPrice:138, sold:298, target:500, specs:['1L/桶','2.5L/桶','5L/桶'], detail:'选用沂蒙老区当季红皮花生，传统物理压榨工艺，只取头道初榨油。油色金黄透亮，花生香气浓郁，炒菜色泽鲜亮，是地道的山东风味。不含任何添加剂和转基因成分。', imgs:['🥜','🫒','🥜'], endTime:'2026-05-28T23:59:59' },
+  { id:8, name:'兰陵美酒·兰陵王', category:['日用品'], emoji:'🍶', desc:'千年兰陵美酒，古法酿造，酒香醇厚', price:158, origPrice:268, sold:94, target:200, specs:['500ml/瓶','500ml×2瓶礼盒'], detail:'兰陵美酒，历史可追溯至春秋战国时期。采用传统固态发酵工艺，精选高粱、小麦为原料，经长期窖藏而成。酒体清澈透明，入口绵甜，回味悠长，是山东传统名酒的杰出代表。', imgs:['🍶','🏺','🍶'], endTime:'2026-05-28T23:59:59' },
+];
+
+// 从 localStorage 读取商品数据，若无则用默认数据（过滤已下架商品）
+const GB_PRODUCTS_KEY = 'ht_gb_products';
+let gbProducts = (function() {
+  try {
+    const raw = localStorage.getItem(GB_PRODUCTS_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length > 0) {
+        var filtered = arr.filter(function(p) { return p.status !== 'offline'; });
+        // 如果全部下架导致过滤后为空，不用缓存数据，回退到默认
+        if (filtered.length > 0) {
+          filtered.sort(function(a, b) { return b.id - a.id; });
+          return filtered;
+        }
+      }
+    }
+  } catch(e) {}
+  // 首次使用或无有效数据，初始化默认数据到 localStorage
+  localStorage.setItem(GB_PRODUCTS_KEY, JSON.stringify(_defaultGbProducts));
+  var defaults = JSON.parse(JSON.stringify(_defaultGbProducts));
+  defaults.sort(function(a, b) { return b.id - a.id; });
+  return defaults;
+})();
+
+// 用户收货地址（注册时已填写）
+const userAddress = { name:'张明', phone:'137****1234', addr:'山东省临沂市兰山区商城路88号亨通物流园3号楼' };
+
+// 获取当前用户所属站点
+function getUserStation() {
+  try {
+    var users = JSON.parse(localStorage.getItem('ht_users') || '[]');
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].name === userAddress.name) return users[i].station;
+    }
+  } catch(e) {}
+  return '费县站'; // fallback
+}
+
+// 商品图片渲染辅助：base64 图片用背景图方式，否则显示 emoji 文字
+function renderProductImg(val) {
+  if (val && val.indexOf('data:image') === 0) {
+    return '<div style="width:100%;height:100%;background-image:url(\'' + val + '\');background-size:cover;background-position:center;background-repeat:no-repeat;border-radius:inherit"></div>';
+  }
+  return val || '📦';
+}
+
+// ===== 页面装修配置（从后台同步） =====
+function getPageConfig() {
+  try {
+    var raw = localStorage.getItem('ht_gb_page_config');
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  // 默认配置
+  return {
+    categories: { tags: ['茶叶','红茶','绿茶','花茶','日用品'], activeColor: '#e8521a', textColor: '#666666', badges: ['包邮','正品保障'], badgeColor: '#16a34a' },
+    detailStyle: { sectionTitles: ['选择规格','商品详情','购买须知'], themeColor: '#e8521a', showInfo: true, showAddr: true, showSpec: true, showDetail: true, showNotes: true },
+    purchaseNotes: ['溯源商品均为正品，由产地直发或本地仓配。','下单后由站点管理员确认发货，请留意订单状态。','发货地址默认使用注册时填写的收货地址。','如需修改收货地址，请在「我的」页面中更新。','溯源商品不支持运费抵扣，需全额微信支付。','收到商品如有质量问题，请联系客服处理。'],
+    specStyle: { activeColor: '#e8521a', activeBg: '#fef3ee', borderColor: '#e2e8f0', borderRadius: '6px' }
+  };
+}
+
+let currentGbFilter = 'all';
+let currentGbProduct = null;
+let currentGbSpec = null;
+let pageStack = ['page-home'];
+
+// ===== 页面导航 =====
+// 底部 Tab 映射：pageId → tab item 索引（-1 表示无底部Tab高亮）
+var bottomTabMap = { 'page-home': 0, 'page-settle': 1, 'page-track': 2, 'page-profile': 3 };
+
+function syncBottomTabs(pageId) {
+  var tabs = document.querySelectorAll('.bottom-tab .tab-item');
+  var activeIdx = bottomTabMap[pageId];
+  tabs.forEach(function(t, i) {
+    t.classList.toggle('active', i === (activeIdx !== undefined ? activeIdx : -1));
+  });
+}
+
+function gotoTab(pageId) {
+  // 底部 Tab 页切换：隐藏当前所有页面，显示目标，重置 pageStack
+  var pages = document.querySelectorAll('.page');
+  pages.forEach(function(p) { p.classList.add('hidden'); });
+  document.getElementById(pageId).classList.remove('hidden');
+  pageStack = [pageId];
+  syncBottomTabs(pageId);
+  if (pageId === 'page-track') renderTrackList();
+  // 切换到"我的"时同步最新余额/积分到 UI
+  if (pageId === 'page-profile') syncUserBalanceUI();
+}
+
+function gotoPage(pageId) {
+  const current = pageStack[pageStack.length - 1];
+  if (current === pageId) return;
+  document.getElementById(current).classList.add('hidden');
+  document.getElementById(pageId).classList.remove('hidden');
+  pageStack.push(pageId);
+  syncBottomTabs(pageId);
+
+  // 进入极速制单页面：已注册自动填充，未注册清空表单
+  if (pageId === 'page-quick-order') {
+    if (isUserRegistered()) {
+      fillQuickOrderSender();
+    } else {
+      resetQuickOrderForm();
+    }
+  }
+  // 进入"我的"页面时同步最新余额/积分
+  if (pageId === 'page-profile') syncUserBalanceUI();
+  // 进入溯源带货列表页时同步分类标签
+  if (pageId === 'page-grouplist') renderGbCategories();
+}
+
+function goBack() {
+  if (pageStack.length <= 1) return;
+  const current = pageStack.pop();
+  document.getElementById(current).classList.add('hidden');
+  const prev = pageStack[pageStack.length - 1];
+  document.getElementById(prev).classList.remove('hidden');
+  syncBottomTabs(prev);
+}
+
+// ===== 极速制单：判断用户是否已注册（ht_users 中存在匹配手机号） =====
+function isUserRegistered() {
+  try {
+    var users = JSON.parse(localStorage.getItem('ht_users') || '[]');
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === currentUser.phone) return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+// ===== 极速制单：已注册用户自动填充发货人信息 =====
+function fillQuickOrderSender() {
+  var nameEl = document.getElementById('qo-sender-name');
+  var phoneEl = document.getElementById('qo-sender-phone');
+  var addrEl = document.getElementById('qo-sender-addr');
+  var stationEl = document.getElementById('qo-sender-station');
+
+  var userAddr = userAddress.addr || '';
+  var userStation = currentUser.station || getUserStation();
+
+  // 自动填充发货人信息并设为只读
+  if (nameEl) { nameEl.value = currentUser.name; nameEl.readOnly = true; nameEl.style.background = '#f5f7fa'; nameEl.style.color = '#555'; }
+  if (phoneEl) { phoneEl.value = currentUser.phone; phoneEl.readOnly = true; phoneEl.style.background = '#f5f7fa'; phoneEl.style.color = '#555'; }
+  if (addrEl) { addrEl.value = userAddr; addrEl.readOnly = true; addrEl.style.background = '#f5f7fa'; addrEl.style.color = '#555'; }
+  if (stationEl) {
+    // 如果用户站点不在下拉选项中，动态添加
+    var found = false;
+    for (var i = 0; i < stationEl.options.length; i++) {
+      if (stationEl.options[i].value === userStation) { found = true; break; }
+    }
+    if (found) {
+      stationEl.value = userStation;
+    } else {
+      var opt = document.createElement('option');
+      opt.value = userStation; opt.textContent = userStation;
+      stationEl.appendChild(opt);
+      stationEl.value = userStation;
+    }
+    stationEl.disabled = true;
+    stationEl.style.background = '#f5f7fa';
+    stationEl.style.color = '#555';
+  }
+
+  // 更新提示区
+  var tip = document.getElementById('quick-order-tip');
+  if (tip) {
+    tip.innerHTML = '✅ <strong>已自动填充您的注册信息</strong><br>请填写收货人和货物信息即可';
+    tip.style.background = '#e8f5e9';
+    tip.style.borderColor = '#4caf50';
+    tip.style.color = '#2e7d32';
+  }
+
+  // 更新发货人标题
+  var senderTitle = document.getElementById('qo-sender-title');
+  if (senderTitle) {
+    senderTitle.innerHTML = '<div class="dot" style="background:#4caf50"></div>发货人信息<span style="font-size:11px;color:#4caf50;margin-left:8px;font-weight:400">已自动填充</span>';
+  }
+}
+
+// ===== 极速制单：未注册用户清空表单 =====
+function resetQuickOrderForm() {
+  var fields = ['qo-sender-name','qo-sender-phone','qo-sender-addr','qo-receiver-name','qo-receiver-phone','qo-receiver-addr','qo-goods-name','qo-goods-qty','qo-cod-amount','qo-remark'];
+  for (var i = 0; i < fields.length; i++) {
+    var el = document.getElementById(fields[i]);
+    if (el) { el.value = ''; el.readOnly = false; el.style.background = ''; el.style.color = ''; }
+  }
+
+  var stationEl = document.getElementById('qo-sender-station');
+  if (stationEl) { stationEl.value = '临沂总仓'; stationEl.disabled = false; stationEl.style.background = ''; stationEl.style.color = ''; }
+
+  var recvStation = document.getElementById('qo-receiver-station');
+  if (recvStation) recvStation.value = '';
+
+  var payType = document.getElementById('qo-pay-type');
+  if (payType) payType.value = '到付';
+
+  // 恢复提示区
+  var tip = document.getElementById('quick-order-tip');
+  if (tip) {
+    tip.innerHTML = '⚡ <strong>极速制单</strong> - 无需注册，填写信息即可快速创建运单<br>适合偶尔发货的用户，注册后可享受积分抵扣、余额支付等更多优惠';
+    tip.style.background = '#fff3cd';
+    tip.style.borderColor = '#ffc107';
+    tip.style.color = '#856404';
+  }
+
+  // 恢复发货人标题
+  var senderTitle = document.getElementById('qo-sender-title');
+  if (senderTitle) {
+    senderTitle.innerHTML = '<div class="dot"></div>发货人信息';
+  }
+}
+
+// ===== 当前用户信息（模拟登录态，关联 ht_users 拉黑状态） =====
+var currentUser = { name: '张明', phone: '13700137001', station: '费县站', balance: 80, points: 12.5 };
+// 从 localStorage 中同步当前用户的最新信息（含拉黑状态、余额、积分）
+(function syncCurrentUser() {
+  // 1. 读取并恢复持久化的余额/积分（充值/消费后写入 user_wallet）
+  try {
+    var wallet = JSON.parse(localStorage.getItem('user_wallet') || '{}');
+    if (typeof wallet.balance === 'number') currentUser.balance = wallet.balance;
+    if (typeof wallet.points === 'number')  currentUser.points  = wallet.points;
+  } catch(e) {}
+  // 2. 检查拉黑状态
+  var users = JSON.parse(localStorage.getItem('ht_users') || '[]');
+  for (var i = 0; i < users.length; i++) {
+    if (users[i].phone === currentUser.phone) {
+      currentUser.blacklisted = !!users[i].blacklisted;
+      break;
+    }
+  }
+})();
+
+// ===== 统一余额/积分写入与 UI 同步 =====
+// 写入 localStorage，保证跨页面一致
+function saveUserWallet() {
+  localStorage.setItem('user_wallet', JSON.stringify({
+    balance: currentUser.balance,
+    points:  currentUser.points
+  }));
+}
+
+// 同步所有页面上余额/积分/运单数的显示
+function syncUserBalanceUI() {
+  var bal = currentUser.balance;
+  var pts = currentUser.points;
+
+  // 1. "我的"页面统计区：余额
+  var balEl = document.getElementById('profile-balance-val');
+  if (balEl) balEl.textContent = '¥' + bal.toFixed(2);
+
+  // 2. "我的"页面统计区：积分
+  var ptsEl = document.getElementById('profile-points-val');
+  if (ptsEl) ptsEl.textContent = '¥' + pts.toFixed(2);
+
+  // 3. "我的"页面 签到状态 累计积分
+  var ptsCI = document.getElementById('profile-points-checkin');
+  if (ptsCI) ptsCI.textContent = '¥' + pts.toFixed(2);
+
+  // 4. 充值页顶部"当前余额"
+  var rechargeBal = document.getElementById('recharge-cur-balance');
+  if (rechargeBal) rechargeBal.textContent = '¥' + bal.toFixed(2);
+
+  // 5. "我的"页面统计区：运单数（收入运单+发出运单）
+  var wbEl = document.getElementById('profile-waybills-val');
+  if (wbEl) wbEl.textContent = trackWaybills.length;
+}
+
+// ===== 个人信息编辑 =====
+function openProfileEdit() {
+  // 预填当前用户信息
+  document.getElementById('pe-name').value = currentUser.name || '';
+  document.getElementById('pe-phone').value = currentUser.phone || '';
+  document.getElementById('pe-addr').value = userAddress.addr || '';
+  document.getElementById('pe-station').value = currentUser.station || '';
+  document.getElementById('profileEditMask').style.display = 'block';
+}
+
+function closeProfileEdit() {
+  document.getElementById('profileEditMask').style.display = 'none';
+}
+
+function saveProfile() {
+  var newName = document.getElementById('pe-name').value.trim();
+  var newPhone = document.getElementById('pe-phone').value.trim();
+  var newAddr = document.getElementById('pe-addr').value.trim();
+
+  if (!newName) { alert('请输入姓名'); return; }
+  if (!newPhone) { alert('请输入手机号'); return; }
+
+  // 1. 更新 currentUser
+  currentUser.name = newName;
+  currentUser.phone = newPhone;
+
+  // 2. 更新 userAddress
+  userAddress.name = newName;
+  userAddress.phone = newPhone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2');
+  if (newAddr) userAddress.addr = newAddr;
+
+  // 3. 同步到 localStorage ht_users
+  try {
+    var users = JSON.parse(localStorage.getItem('ht_users') || '[]');
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === currentUser.phone || users[i].name === currentUser.name) {
+        users[i].name = newName;
+        users[i].phone = newPhone;
+        if (newAddr) users[i].address = newAddr;
+        break;
+      }
+    }
+    localStorage.setItem('ht_users', JSON.stringify(users));
+  } catch(e) {}
+
+  // 4. 更新 profile header 显示
+  var avatarEl = document.querySelector('.profile-avatar');
+  var nameEl = document.querySelector('.profile-name');
+  var infoEl = document.querySelector('.profile-info');
+  if (avatarEl) avatarEl.textContent = newName.charAt(0);
+  if (nameEl) nameEl.textContent = newName;
+  if (infoEl) infoEl.textContent = newPhone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') + ' · 发货用户';
+
+  // 5. 关闭弹窗
+  closeProfileEdit();
+}
+
+// ===== 各站点中奖数据（模拟后端数据） =====
+const stationWinners = {
+  '费县站': [
+    { name: '张*明', prize: 180, time: '今日 18:42' },
+    { name: '王*强', prize: 120, time: '今日 14:08' },
+    { name: '陈*伟', prize: 85,  time: '今日 09:51' },
+    { name: '刘*英', prize: 45,  time: '昨日 17:33' },
+    { name: '孙*涛', prize: 60,  time: '昨日 11:20' },
+    { name: '周*梅', prize: 30,  time: '05-04 16:45' },
+    { name: '马*国', prize: 95,  time: '05-04 10:12' },
+    { name: '吴*兰', prize: 150, time: '05-03 15:30' },
+  ],
+  '平邑站': [
+    { name: '李*华', prize: 95,  time: '今日 16:15' },
+    { name: '赵*丽', prize: 60,  time: '今日 11:30' },
+    { name: '郑*刚', prize: 180, time: '昨日 14:55' },
+    { name: '黄*敏', prize: 75,  time: '昨日 09:10' },
+    { name: '徐*龙', prize: 120, time: '05-04 18:20' },
+  ],
+  '蒙阴站': [
+    { name: '杨*磊', prize: 150, time: '今日 13:28' },
+    { name: '何*芳', prize: 45,  time: '今日 08:50' },
+    { name: '罗*建', prize: 85,  time: '昨日 16:40' },
+    { name: '邓*雪', prize: 60,  time: '05-04 12:15' },
+  ],
+  '沂水站': [
+    { name: '冯*飞', prize: 120, time: '今日 15:55' },
+    { name: '朱*云', prize: 180, time: '今日 10:20' },
+    { name: '蒋*涛', prize: 30,  time: '昨日 17:08' },
+    { name: '沈*娟', prize: 95,  time: '05-04 14:32' },
+    { name: '韩*勇', prize: 150, time: '05-03 11:45' },
+  ],
+  '莒南站': [
+    { name: '唐*军', prize: 85,  time: '今日 12:40' },
+    { name: '曹*莉', prize: 60,  time: '昨日 15:18' },
+    { name: '彭*宇', prize: 120, time: '05-04 09:55' },
+  ],
+  '郯城站': [
+    { name: '潘*峰', prize: 45,  time: '今日 17:05' },
+    { name: '田*红', prize: 150, time: '昨日 13:42' },
+    { name: '余*杰', prize: 95,  time: '05-04 16:30' },
+    { name: '叶*霞', prize: 180, time: '05-03 10:08' },
+  ],
+};
+
+// ===== 中奖公开榜渲染（按用户所属站点筛选） =====
+function renderWinnerBoard() {
+  const station = currentUser.station;
+  const winners = stationWinners[station] || [];
+  const tag = document.getElementById('winnerStationTag');
+  const board = document.getElementById('winnerBoard');
+  const ft = document.getElementById('winnerBoardFt');
+  tag.textContent = station + ' · 实时更新';
+
+  if (winners.length === 0) {
+    board.innerHTML = '<div style="text-align:center;padding:20px;color:rgba(255,255,255,0.5);font-size:13px">暂无中奖记录，快去抽奖吧！</div>';
+    ft.innerHTML = '';
+    return;
+  }
+
+  const show = winners.slice(0, 5);
+  board.innerHTML = show.map((w, i) => {
+    const rankClass = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+    return `<div class="winner-row">
+      <div class="winner-rank ${rankClass}">${i + 1}</div>
+      <div class="winner-name">${w.name}</div>
+      <div class="winner-prize">🎉 ¥${w.prize} 免运费</div>
+      <div class="winner-time">${w.time}</div>
+    </div>`;
+  }).join('');
+
+  if (winners.length > 5) {
+    ft.innerHTML = `<button class="winner-more-btn" onclick="openWinnersPage()">查看全部 ${winners.length} 条中奖记录 ›</button>`;
+  } else {
+    ft.innerHTML = '';
+  }
+}
+
+// ===== 中奖列表页 =====
+function openWinnersPage() {
+  const station = currentUser.station;
+  const winners = stationWinners[station] || [];
+  const totalPrize = winners.reduce((s, w) => s + w.prize, 0);
+  const maxPrize = winners.length ? Math.max(...winners.map(w => w.prize)) : 0;
+  const todayCount = winners.filter(w => w.time.startsWith('今日')).length;
+
+  document.getElementById('winnersPageTitle').textContent = station + ' · 中奖公开榜';
+  document.getElementById('winnersTotalAmount').textContent = '¥' + totalPrize;
+
+  document.getElementById('winnersStats').innerHTML = `
+    <div class="wstat"><div class="wstat-val">${winners.length}</div><div class="wstat-lbl">中奖人次</div></div>
+    <div class="wstat"><div class="wstat-val">¥${maxPrize}</div><div class="wstat-lbl">最高单笔</div></div>
+    <div class="wstat"><div class="wstat-val">${todayCount}</div><div class="wstat-lbl">今日中奖</div></div>
+  `;
+
+  if (winners.length === 0) {
+    document.getElementById('winnersFullList').innerHTML = '<div style="text-align:center;padding:40px;color:#aaa;font-size:14px">暂无中奖记录</div>';
+  } else {
+    document.getElementById('winnersFullList').innerHTML = winners.map((w, i) => {
+      const rankClass = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+      return `<div class="winner-full-row">
+        <div class="winner-full-rank ${rankClass}">${i + 1}</div>
+        <div class="winner-full-name">${w.name}</div>
+        <div class="winner-full-prize">¥${w.prize}</div>
+        <div class="winner-full-time">${w.time}</div>
+      </div>`;
+    }).join('');
+  }
+
+  gotoPage('page-winners');
+}
+
+// 从 localStorage 刷新商品数据到内存（过滤已下架商品）
+function reloadGbProducts() {
+  try {
+    const raw = localStorage.getItem(GB_PRODUCTS_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length > 0) {
+        var filtered = arr.filter(function(p) { return p.status !== 'offline'; });
+        // 如果全部下架导致过滤后为空，不覆盖 gbProducts（保留已有有效数据）
+        if (filtered.length > 0) {
+          filtered.sort(function(a, b) { return b.id - a.id; });
+          gbProducts = filtered;
+          return;
+        }
+        // filtered 为空 → 不更新 gbProducts，继续使用之前的数据
+        return;
+      }
+    }
+  } catch(e) {}
+}
+
+// ===== 首页团购展示渲染 =====
+function renderHomeGbShowcase() {
+  reloadGbProducts();
+  const el = document.getElementById('homeGbShowcase');
+  const items = gbProducts.slice(0, 3);
+  el.innerHTML = items.map(p => `
+    <div class="gb-show-card" onclick="openGbDetail(${p.id})">
+      <div class="gb-show-img">${renderProductImg(p.emoji)}</div>
+      <div class="gb-show-info">
+        <div class="gb-show-name">${p.name}</div>
+        <div class="gb-show-desc">${p.desc}</div>
+        <div class="gb-show-bottom">
+          <div><span class="gb-show-price"><small>¥</small>${p.price}</span><span class="gb-show-orig">¥${p.origPrice}</span></div>
+          <span class="gb-show-sold">已售${p.sold}件</span>
+        </div>
+      </div>
+      <span class="gb-show-tag">溯源</span>
+    </div>
+  `).join('');
+}
+
+// ===== 团购列表页 =====
+// 从 localStorage ht_gb_categories 同步分类筛选标签
+function renderGbCategories() {
+  var cats = [];
+  try {
+    var raw = localStorage.getItem('ht_gb_categories');
+    if (raw) cats = JSON.parse(raw);
+  } catch(e) {}
+  if (!Array.isArray(cats) || cats.length === 0) {
+    cats = [
+      { id: '茶叶,茶叶', name: '茶叶', parent: '茶叶' },
+      { id: '日用品,日用品', name: '日用品', parent: '日用品' },
+    ];
+  }
+  // 从页面配置读取标签顺序和颜色
+  var cfg = getPageConfig();
+  var orderedTags = cfg.categories.tags || [];
+  var activeColor = cfg.categories.activeColor || '#e8521a';
+  var textColor = cfg.categories.textColor || '#666666';
+  // 去重取父级分类
+  var parents = [];
+  var seen = {};
+  cats.forEach(function(c) {
+    if (!seen[c.parent]) { seen[c.parent] = true; parents.push(c.parent); }
+  });
+  // 按页面配置的标签顺序排序
+  var orderedParents = [];
+  orderedTags.forEach(function(t) { if (parents.indexOf(t) >= 0) orderedParents.push(t); });
+  parents.forEach(function(p) { if (orderedParents.indexOf(p) < 0) orderedParents.push(p); });
+  // 渲染到 gbFilter
+  var filter = document.getElementById('gbFilter');
+  if (!filter) return;
+  var html = '<div class="gb-filter-tag active" onclick="filterGb(\'all\')">全部</div>';
+  orderedParents.forEach(function(p) {
+    html += '<div class="gb-filter-tag" onclick="filterGb(\'' + p + '\')">' + p + '</div>';
+  });
+  filter.innerHTML = html;
+  // 动态注入分类标签样式
+  var styleId = 'deco-cat-style';
+  var oldStyle = document.getElementById(styleId);
+  if (oldStyle) oldStyle.remove();
+  var style = document.createElement('style');
+  style.id = styleId;
+  style.textContent = '.gb-filter-tag.active { background:' + activeColor + ' !important; color:#fff !important; border-color:' + activeColor + ' !important; }' +
+    '.gb-filter-tag { color:' + textColor + '; }' +
+    '.gb-detail-tag { color:' + textColor + '; }';
+  document.head.appendChild(style);
+}
+
+function filterGb(cat) {
+  currentGbFilter = cat;
+  document.querySelectorAll('.gb-filter-tag').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  renderGbList();
+}
+
+function renderGbList() {
+  reloadGbProducts();
+  const grid = document.getElementById('gbProductGrid');
+  const filtered = currentGbFilter === 'all' ? gbProducts : gbProducts.filter(p => p.category.includes(currentGbFilter));
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#aaa;font-size:14px">暂无此类商品</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(p => `
+    <div class="gb-product-card" onclick="openGbDetail(${p.id})">
+      <div class="gb-product-thumb">${renderProductImg(p.emoji)}</div>
+      <div class="gb-product-body">
+        <div class="gb-product-name">${p.name}</div>
+        <div class="gb-product-desc">${p.desc}</div>
+        <div>
+          <span class="gb-product-price"><small>¥</small>${p.price}</span>
+          <span class="gb-product-orig">¥${p.origPrice}</span>
+        </div>
+        <div class="gb-product-meta">
+          <span>已售${p.sold}件</span>
+          <span style="color:#e8521a">${Math.round(p.price/p.origPrice*10)/10}折</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== 商品详情页 =====
+function openGbDetail(id) {
+  reloadGbProducts();
+  const p = gbProducts.find(x => x.id === id);
+  if (!p) return;
+  currentGbProduct = p;
+  currentGbSpec = p.specs[0];
+
+  var cfg = getPageConfig();
+  var ds = cfg.detailStyle;
+  var secTitles = ds.sectionTitles || ['选择规格','商品详情','购买须知'];
+  var theme = ds.themeColor || '#e8521a';
+  var badges = cfg.categories.badges || ['包邮','正品保障'];
+  var badgeColor = cfg.categories.badgeColor || '#16a34a';
+  var notes = cfg.purchaseNotes || [];
+  var ss = cfg.specStyle;
+  var specActiveColor = ss.activeColor || '#e8521a';
+  var specActiveBg = ss.activeBg || '#fef3ee';
+  var specBorderColor = ss.borderColor || '#e2e8f0';
+  var specRadius = ss.borderRadius || '6px';
+
+  var html = `
+    <div class="gb-detail-img" style="background:linear-gradient(135deg,#f0fdf4,#ecfdf5)">
+      ${renderProductImg(p.emoji)}
+    </div>`;
+
+  // 商品信息区
+  if (ds.showInfo !== false) {
+    html += `
+    <div class="gb-detail-info">
+      <div class="gb-detail-price">
+        <span class="gb-detail-now"><small>¥</small>${p.price}</span>
+        <span class="gb-detail-old">¥${p.origPrice}</span>
+        <span style="font-size:12px;color:#fff;background:${theme};padding:2px 8px;border-radius:4px;margin-left:4px">${Math.round(p.price/p.origPrice*10)/10}折</span>
+      </div>
+      <div class="gb-detail-name">${p.name}</div>
+      <div class="gb-detail-sub">${p.desc}</div>
+      <div class="gb-detail-tags">
+        ${p.category.map(c => '<span class="gb-detail-tag">' + c + '</span>').join('')}
+        ${badges.map(function(b) { return '<span class="gb-detail-tag" style="color:' + badgeColor + ';border-color:' + badgeColor + '">' + b + '</span>'; }).join('')}
+      </div>
+      <div class="gb-detail-sold">
+        <span>已售 ${p.sold} 件</span>
+      </div>
+    </div>`;
+  }
+
+  // 收货地址
+  if (ds.showAddr !== false) {
+    html += `
+    <div class="gb-address-card">
+      <div class="gb-address-icon">📍</div>
+      <div class="gb-address-info">
+        <div class="gb-address-name">${userAddress.name} ${userAddress.phone}</div>
+        <div class="gb-address-addr">${userAddress.addr}</div>
+      </div>
+      <div class="gb-address-tip">注册地址</div>
+    </div>`;
+  }
+
+  // 选择规格区
+  if (ds.showSpec !== false) {
+    var titleSpec = secTitles[0] || '选择规格';
+    html += `
+    <div class="gb-detail-section">
+      <div class="gb-detail-section-title">${titleSpec}</div>
+      <div class="gb-spec-row">
+        <div class="gb-spec-label">规格</div>
+        <div class="gb-spec-select" id="gbSpecSelect">
+          ${p.specs.map(function(s,i) { return '<div class="gb-spec-opt' + (i===0?' active':'') + '" onclick="selectGbSpec(this, \'' + s + '\')" style="border-color:' + specBorderColor + ';border-radius:' + specRadius + '">' + s + '</div>'; }).join('')}
+        </div>
+      </div>
+      <div class="gb-spec-row">
+        <div class="gb-spec-label">数量</div>
+        <div class="gb-spec-select">
+          <div class="gb-spec-opt" onclick="changeGbQty(-1)" style="width:32px;text-align:center;padding:5px 0;border-color:${specBorderColor};border-radius:${specRadius}">-</div>
+          <div class="gb-spec-opt active" id="gbQty" style="width:40px;text-align:center;padding:5px 0;pointer-events:none;border-color:${specBorderColor};border-radius:${specRadius}">1</div>
+          <div class="gb-spec-opt" onclick="changeGbQty(1)" style="width:32px;text-align:center;padding:5px 0;border-color:${specBorderColor};border-radius:${specRadius}">+</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // 商品详情区
+  if (ds.showDetail !== false) {
+    var titleDetail = secTitles[1] || '商品详情';
+    html += `
+    <div class="gb-detail-section">
+      <div class="gb-detail-section-title">${titleDetail}</div>
+      <div class="gb-desc-content">
+        <p>${p.detail}</p>
+      </div>
+      <div class="gb-desc-imgs">
+        <div class="gb-desc-img">${renderProductImg(p.imgs[0])}</div>
+        <div class="gb-desc-img">${renderProductImg(p.imgs[1])}</div>
+        <div class="gb-desc-img">${renderProductImg(p.imgs[2])}</div>
+      </div>
+    </div>`;
+  }
+
+  // 购买须知
+  if (ds.showNotes !== false && notes.length > 0) {
+    var titleNotes = secTitles[2] || '购买须知';
+    html += `
+    <div class="gb-detail-section">
+      <div class="gb-detail-section-title">${titleNotes}</div>
+      <div class="gb-desc-content" style="font-size:12px;color:#888;line-height:2">
+        ${notes.map(function(n, i) { return '<p>' + (i+1) + '. ' + n + '</p>'; }).join('')}
+      </div>
+    </div>`;
+  }
+
+  html += '<div style="height:80px"></div>';
+
+  var el = document.getElementById('gbDetailContent');
+  el.innerHTML = html;
+
+  // 注入规格选择器动态样式
+  var specStyleId = 'deco-spec-style';
+  var oldSpecStyle = document.getElementById(specStyleId);
+  if (oldSpecStyle) oldSpecStyle.remove();
+  var specStyleEl = document.createElement('style');
+  specStyleEl.id = specStyleId;
+  specStyleEl.textContent = '#gbSpecSelect .gb-spec-opt.active { border-color:' + specActiveColor + ' !important; color:' + specActiveColor + ' !important; background:' + specActiveBg + ' !important; }';
+  document.head.appendChild(specStyleEl);
+
+  document.getElementById('gbDetailBarPrice').innerHTML = '<small>¥</small>' + p.price.toFixed(2);
+  gbQty = 1;
+
+  gotoPage('page-gbdetail');
+}
+
+function selectGbSpec(el, spec) {
+  document.querySelectorAll('#gbSpecSelect .gb-spec-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  currentGbSpec = spec;
+}
+
+let gbQty = 1;
+function changeGbQty(d) {
+  gbQty = Math.max(1, Math.min(99, gbQty + d));
+  document.getElementById('gbQty').textContent = gbQty;
+  // 同步更新底部总价
+  if (currentGbProduct) {
+    var total = currentGbProduct.price * gbQty;
+    document.getElementById('gbDetailBarPrice').innerHTML = '<small>¥</small>' + total.toFixed(2);
+  }
+}
+
+let gbTimerId = null;
+function startGbTimer() {
+  // 溯源模式不需要倒计时，保留函数体避免引用报错
+}
+
+// ===== 检查是否已购买 =====
+function hasJoinedGb(productId) {
+  for (var i = 0; i < gbOrderData.length; i++) {
+    if (gbOrderData[i].productId === productId) return true;
+  }
+  return false;
+}
+
+function $(id) { return document.getElementById(id); }
+
+function doBuyNow() {
+  if (!currentGbProduct) return;
+  var total = (currentGbProduct.price * gbQty).toFixed(2);
+
+  var popup = $('gbPopup');
+  if (!popup) { console.error('gbPopup 未找到'); return; }
+  popup.style.display = 'block';
+
+  var thumb = $('gbPopupThumb');
+  if (thumb) {
+    var raw = currentGbProduct.emoji;
+    if (raw && raw.indexOf('data:image') === 0) {
+      thumb.innerHTML = '<div style="width:64px;height:64px;margin:0 auto;background-image:url(\'' + raw + '\');background-size:cover;background-position:center;border-radius:12px"></div>';
+      thumb.style.fontSize = '0';
+    } else {
+      thumb.innerHTML = '';
+      thumb.style.fontSize = '40px';
+      thumb.textContent = raw || '📦';
+    }
+  }
+  var nameEl = $('gbPopupName');
+  if (nameEl) nameEl.textContent = currentGbProduct.name;
+  var unitEl = $('gbPopupUnitPrice');
+  if (unitEl) unitEl.textContent = '¥' + currentGbProduct.price.toFixed(2);
+  var qtyEl = $('gbPopupQty');
+  if (qtyEl) qtyEl.textContent = gbQty + ' 件';
+  var addrEl = $('gbPopupAddr');
+  if (addrEl) addrEl.textContent = userAddress.name + ' ' + userAddress.addr;
+  var priceEl = $('gbPopupPayPrice');
+  if (priceEl) priceEl.textContent = total;
+  var btn = $('gbPopupPayBtn');
+  if (btn) {
+    btn.disabled = false;
+    btn.innerHTML = '微信支付 ¥' + total;
+  }
+}
+
+function closeGbConfirm() {
+  var popup = document.getElementById('gbPopup');
+  if (popup) popup.style.display = 'none';
+  // 重置卡片内容为下单表单（下次打开时 doBuyNow 会填充）
+  var card = document.getElementById('gbPopupCard');
+  if (card) {
+    card.innerHTML = '<div style="padding:16px 20px 0;text-align:center">' +
+      '<div style="font-size:40px;margin-bottom:8px" id="gbPopupThumb"></div>' +
+      '<div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:4px" id="gbPopupName"></div>' +
+      '</div>' +
+      '<div style="margin:12px 16px;background:#f8f9fb;border-radius:10px;padding:14px">' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;color:#888">单价</span><span style="font-size:14px;color:#333" id="gbPopupUnitPrice"></span></div>' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;color:#888">数量</span><span style="font-size:14px;color:#333;font-weight:600" id="gbPopupQty"></span></div>' +
+      '<div style="display:flex;justify-content:space-between"><span style="font-size:13px;color:#888">收货</span><span style="font-size:12px;color:#666;text-align:right;max-width:65%" id="gbPopupAddr"></span></div>' +
+      '</div>' +
+      '<div style="display:flex;padding:14px 16px 18px;gap:10px">' +
+      '<button onclick="closeGbConfirm()" style="flex:1;padding:11px;border:none;border-radius:10px;background:#f5f5f5;color:#666;font-size:15px;font-weight:600;cursor:pointer">取消</button>' +
+      '<button id="gbPopupPayBtn" onclick="confirmBuyOrder()" style="flex:1;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#07c160,#06ae56);color:#fff;font-size:15px;font-weight:600;cursor:pointer">微信支付 ¥<span id="gbPopupPayPrice"></span></button>' +
+      '</div>';
+  }
+}
+
+function confirmBuyOrder() {
+  if (!currentGbProduct) return;
+  var total = (currentGbProduct.price * gbQty).toFixed(2);
+  var btn = document.getElementById('gbPopupPayBtn');
+  if (!btn) { console.error('gbPopupPayBtn 未找到'); return; }
+
+  // 1. 禁用按钮，显示支付中
+  btn.disabled = true;
+  btn.innerHTML = '<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite;margin-right:6px"></span> 支付中...';
+
+  // 2. 模拟微信支付（1.2秒后完成）
+  setTimeout(function() {
+    // 2.1 更新已售数量
+    currentGbProduct.sold += gbQty;
+    var idx = gbProducts.findIndex(function(p) { return p.id === currentGbProduct.id; });
+    if (idx >= 0) gbProducts[idx].sold = currentGbProduct.sold;
+
+    // 2.2 持久化到 localStorage
+    localStorage.setItem(GB_PRODUCTS_KEY, JSON.stringify(gbProducts));
+
+    // 2.3 生成订单
+    var now = new Date();
+    var ts = now.getFullYear() +
+      ('0'+(now.getMonth()+1)).slice(-2) +
+      ('0'+now.getDate()).slice(-2) +
+      ('0'+now.getHours()).slice(-2) +
+      ('0'+now.getMinutes()).slice(-2) +
+      ('0'+now.getSeconds()).slice(-2);
+    var newOrder = {
+      id: 'GBO' + ts,
+      productId: currentGbProduct.id,
+      name: currentGbProduct.name,
+      emoji: currentGbProduct.emoji,
+      spec: currentGbSpec || currentGbProduct.specs[0],
+      qty: gbQty,
+      price: currentGbProduct.price,
+      status: 'pending',
+      orderTime: now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2)+' '+('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2)+':'+('0'+now.getSeconds()).slice(-2),
+      shipTime: null,
+      shipNo: null,
+      addr: userAddress.addr,
+      userName: userAddress.name,
+      userStation: getUserStation()
+    };
+    gbOrderData.unshift(newOrder);
+    localStorage.setItem('ht_gb_orders', JSON.stringify(gbOrderData));
+
+    // 2.4 刷新详情页已售数量
+    var soldSpan = document.querySelector('#page-gbdetail .gb-detail-sold span');
+    if (soldSpan) soldSpan.textContent = '已售 ' + currentGbProduct.sold + ' 件';
+
+    // 2.5 刷新列表/首页/订单
+    try { renderGbList(); } catch(e) {}
+    try { renderHomeGbShowcase(); } catch(e) {}
+    try { syncGbOrderStats(); } catch(e) {}
+
+    // 2.6 显示支付成功卡片
+    var card = document.getElementById('gbPopupCard');
+    if (card) {
+      card.innerHTML = '<div style="padding:28px 20px;text-align:center">' +
+        '<div style="font-size:18px;font-weight:700;color:#1a1a2e;margin-bottom:6px">支付成功</div>' +
+        '<div style="font-size:13px;color:#666;margin-bottom:4px">' + currentGbProduct.name + ' ×' + gbQty + '</div>' +
+        '<div style="font-size:22px;font-weight:800;color:#e8521a;margin-bottom:20px">¥' + total + '</div>' +
+        '<button onclick="closeGbConfirm()" style="width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#07c160,#06ae56);color:#fff;font-size:15px;font-weight:600;cursor:pointer">确定</button>' +
+        '</div>';
+    }
+
+    // 2.8 重置数量 + 底部总价（按钮保持可用，不锁）
+    gbQty = 1;
+    var qtyEl = document.getElementById('gbQty');
+    if (qtyEl) qtyEl.textContent = '1';
+    var barPrice = document.getElementById('gbDetailBarPrice');
+    if (barPrice) barPrice.innerHTML = '<small>¥</small>' + currentGbProduct.price.toFixed(2);
+  }, 1200);
+}
+
+// ===== Toast 轻提示 =====
+function showToast(msg) {
+  var toast = document.getElementById('globalToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'globalToast';
+    toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.75);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;z-index:500;pointer-events:none;white-space:nowrap;transition:opacity 0.3s';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(function() { toast.style.opacity = '0'; }, 1800);
+}
+
+// ===== 首页快捷按钮 → 团购列表 =====
+function openGroupbuyPopup() {
+  gotoPage('page-grouplist');
+  renderGbList();
+}
+
+// ===== 其他页面逻辑 =====
+function closePopup() {}
+
+function joinGroupbuy(price) {
+  closePopup();
+}
+
+// ===== 团购订单数据 =====
+const gbOrderStatusMap = {
+  pending:    { label: '待发货',   color: '#f97316', bg: '#fff7ed' },
+  delivering: { label: '派送中',   color: '#7c3aed', bg: '#f5f3ff' },
+  done:       { label: '已完成',   color: '#16a34a', bg: '#f0fdf4' },
+  cancel:     { label: '已取消',   color: '#aaa',    bg: '#f5f5f5' }
+};
+var gbOrderData = (function() {
+  try {
+    var raw = localStorage.getItem('ht_gb_orders');
+    if (raw) {
+      var arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length > 0) {
+        // 数据迁移：为已完成的订单补齐签收时间
+        var _migrated = false;
+        for (var _mi = 0; _mi < arr.length; _mi++) {
+          if (arr[_mi].status === 'done' && !arr[_mi].receiveTime) {
+            arr[_mi].receiveTime = arr[_mi].shipTime || new Date().toLocaleString('zh-CN', {hour12:false});
+            arr[_mi].receiveType = 'auto';
+            _migrated = true;
+          }
+        }
+        if (_migrated) {
+          try { localStorage.setItem('ht_gb_orders', JSON.stringify(arr)); } catch(e) {}
+        }
+        return arr;
+      }
+    }
+  } catch(e) {}
+  // 首次使用，写入默认数据到 localStorage
+  var defaults = [
+    { id:'GBO20260510001', productId:1, name:'日照绿茶·明前龙井', emoji:'🍵', spec:'250g/盒', qty:2, price:68, status:'done',       orderTime:'2026-05-10 09:22', shipTime:'2026-05-13 14:00', shipNo:'SF1234567890', receiveTime:'2026/5/14 10:35:12', receiveType:'manual', addr:'山东省临沂市兰山区商城路88号', userName:'张明', userStation:'费县站' },
+    { id:'GBO20260515002', productId:3, name:'蒙山金银花茶',       emoji:'🌸', spec:'160g/袋', qty:3, price:39, status:'delivering', orderTime:'2026-05-15 11:08', shipTime:'2026-05-17 09:30', shipNo:'YT9876543210', addr:'山东省临沂市兰山区商城路88号', userName:'张明', userStation:'费县站' },
+    { id:'GBO20260518003', productId:5, name:'临沂煎饼礼盒装',     emoji:'🥞', spec:'10包/盒', qty:1, price:29, status:'pending',   orderTime:'2026-05-18 15:44', shipTime:null, shipNo:null, addr:'山东省临沂市兰山区商城路88号', userName:'张明', userStation:'费县站' },
+    { id:'GBO20260520004', productId:6, name:'蒙山蜂蜜·土蜂蜜',   emoji:'🍯', spec:'500g/瓶', qty:2, price:58, status:'pending',   orderTime:'2026-05-20 08:30', shipTime:null, shipNo:null, addr:'山东省临沂市兰山区商城路88号', userName:'张明', userStation:'费县站' },
+    { id:'GBO20260520005', productId:2, name:'沂蒙红茶·金骏眉',   emoji:'🍵', spec:'100g/罐', qty:1, price:88, status:'pending',   orderTime:'2026-05-20 10:15', shipTime:null, shipNo:null, addr:'山东省临沂市兰山区商城路88号', userName:'张明', userStation:'费县站' },
+  ];
+  localStorage.setItem('ht_gb_orders', JSON.stringify(defaults));
+  return defaults;
+})();
+var currentGbOrderTab = 0;
+
+function switchGbOrderTab(tab) {
+  currentGbOrderTab = tab;
+  [0,1,2,3].forEach(function(i) {
+    document.getElementById('gbOrderTab'+i).className = 'track-tab' + (i===tab?' active':'');
+  });
+  renderGbOrderList();
+}
+
+function syncGbOrderStats() {
+  var countEl = document.getElementById('gbOrderCountVal');
+  var amtEl   = document.getElementById('gbOrderAmtVal');
+  if (countEl) countEl.textContent = gbOrderData.length;
+  if (amtEl) {
+    var allAmt = gbOrderData.reduce(function(s,o){ return s + o.price*o.qty; }, 0);
+    amtEl.textContent = '¥' + allAmt.toFixed(2);
+  }
+}
+
+function renderGbOrderList() {
+  var el = document.getElementById('gbOrderList');
+  if (!el) return;
+  var list = gbOrderData.filter(function(o) {
+    // 用户端不显示"已装车"状态
+    if (o.status === 'loaded') return false;
+    if (currentGbOrderTab === 0) return o.status === 'pending';        // 待发货
+    if (currentGbOrderTab === 1) return o.status === 'delivering';     // 已发货
+    if (currentGbOrderTab === 2) return o.status === 'done';           // 已完成
+    if (currentGbOrderTab === 3) return true;                          // 全部
+    return true;
+  });
+  // 排序：已完成按签收时间倒序，其他按下单时间倒序（最新在前）
+  list.sort(function(a, b) {
+    var ta = (a.status === 'done')
+      ? new Date((a.receiveTime || a.orderTime || '').replace(/\//g, '-')).getTime() || 0
+      : new Date((a.orderTime || '').replace(/\//g, '-')).getTime() || 0;
+    var tb = (b.status === 'done')
+      ? new Date((b.receiveTime || b.orderTime || '').replace(/\//g, '-')).getTime() || 0
+      : new Date((b.orderTime || '').replace(/\//g, '-')).getTime() || 0;
+    return tb - ta;
+  });
+  // 更新统计（排除已装车）
+  var visibleOrders = gbOrderData.filter(function(o) { return o.status !== 'loaded'; });
+  var allAmt = visibleOrders.reduce(function(s,o){ return s + o.price*o.qty; }, 0);
+  var countEl = document.getElementById('gbOrderCountVal');
+  var amtEl   = document.getElementById('gbOrderAmtVal');
+  if (countEl) countEl.textContent = visibleOrders.length;
+  if (amtEl)   amtEl.textContent   = '¥' + allAmt.toFixed(2);
+
+  if (list.length === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#aaa"><div style="font-size:48px;margin-bottom:12px">🛒</div><div>暂无相关订单</div></div>';
+    return;
+  }
+  el.innerHTML = list.map(function(o) {
+    var st = gbOrderStatusMap[o.status] || gbOrderStatusMap.pending;
+    var total = (o.price * o.qty).toFixed(2);
+    var timeHtml = '';
+    if (o.status === 'done' && o.receiveTime) {
+      var recvLabel = o.receiveType === 'auto' ? '系统自动签收' : '主动签收';
+      timeHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #f5f5f5;font-size:12px;color:#888">签收时间：' + o.receiveTime + '　<span style="color:#16a34a">（' + recvLabel + '）</span></div>';
+    } else if (o.shipNo) {
+      timeHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #f5f5f5;font-size:12px;color:#888">发货时间：' + o.shipTime + '</div>';
+    }
+    // 派送中：橙色提示条 + 签收按钮
+    var deliverHtml = '';
+    if (o.status === 'delivering') {
+      deliverHtml = '<div style="margin-top:8px;padding:8px 12px;background:#fff7ed;border-radius:8px;font-size:12px;color:#ea580c;display:flex;justify-content:space-between;align-items:center">' +
+        '<span>🚚 同城派送员正在送货，注意签收！</span>' +
+        '<button onclick="confirmGbReceive(\'' + o.id + '\')" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:4px 14px;font-size:12px;cursor:pointer">签收</button>' +
+      '</div>';
+    }
+    if (o.status === 'pending') {
+      shipHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #f5f5f5;font-size:12px;color:#f97316">⏳ 等待发货</div>';
+    }
+    return '<div style="background:#fff;border-radius:12px;margin-bottom:10px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+        '<span style="font-size:11px;color:#aaa;font-family:monospace">' + o.id + '</span>' +
+        '<span style="font-size:11px;padding:2px 10px;border-radius:10px;font-weight:500;color:' + st.color + ';background:' + st.bg + '">' + st.label + '</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:12px;align-items:flex-start">' +
+        '<div style="width:64px;height:64px;background:#f9f9f9;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;overflow:hidden">' + renderProductImg(o.emoji) + '</div>' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + o.name + '</div>' +
+          '<div style="font-size:12px;color:#888;margin-bottom:6px">规格：' + o.spec + '　×' + o.qty + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center">' +
+            '<span style="font-size:12px;color:#aaa">' + o.orderTime + '</span>' +
+            '<span style="font-size:16px;font-weight:700;color:#e8521a">¥' + total + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      timeHtml +
+      deliverHtml +
+    '</div>';
+  }).join('');
+}
+
+function checkAutoReceive() {
+  var now = Date.now();
+  var changed = false;
+  gbOrderData.forEach(function(o) {
+    if (o.status === 'delivering' && o.shipTime) {
+      var shipTs = new Date(o.shipTime).getTime();
+      if (!isNaN(shipTs) && now - shipTs > 48 * 3600 * 1000) {
+        o.status = 'done';
+        o.receiveTime = new Date().toLocaleString('zh-CN', {hour12:false});
+        o.receiveType = 'auto';
+        changed = true;
+      }
+    }
+  });
+  if (changed) {
+    try { localStorage.setItem('ht_gb_orders', JSON.stringify(gbOrderData)); } catch(e) {}
+    renderGbOrderList();
+  }
+}
+
+function confirmGbReceive(orderId) {
+  var order = null;
+  for (var i = 0; i < gbOrderData.length; i++) {
+    if (gbOrderData[i].id === orderId) { order = gbOrderData[i]; break; }
+  }
+  if (!order) { showToast('订单未找到'); return; }
+  if (order.status !== 'delivering') { showToast('当前状态不可签收'); return; }
+  order.status = 'done';
+  order.receiveTime = new Date().toLocaleString('zh-CN', {hour12:false});
+  order.receiveType = 'manual';
+  try { localStorage.setItem('ht_gb_orders', JSON.stringify(gbOrderData)); } catch(e) {}
+  localStorage.setItem('gb_signoff_flag', '1');
+  showToast('✅ 签收成功！');
+  setTimeout(function() { location.reload(); }, 600);
+}
+
+function doSignin() {
+  alert('签到成功！获得 ¥0.5 积分，连续签到 4 天。积分余额：¥13.00');
+}
+
+function doLottery() {
+  const win = Math.random() < 0.2;
+  const el = document.getElementById('lotteryResult');
+  const wheel = document.querySelector('.lottery-wheel');
+  wheel.style.transform = 'rotate(720deg)';
+  wheel.style.transition = 'transform 1s ease-out';
+  setTimeout(() => {
+    wheel.style.transform = '';
+    wheel.style.transition = '';
+    if (win) {
+      el.textContent = '🎉 恭喜中奖！¥120 运费已充入账户余额！';
+      el.style.color = '#16a34a';
+      el.style.fontWeight = '500';
+      alert('🎉 恭喜！您抽中了大奖！今日运费 ¥120 已自动充入您的账户余额！');
+    } else {
+      el.textContent = '很遗憾，未中奖，明日再来！';
+      el.style.color = '#888';
+    }
+  }, 1100);
+}
+
+function submitOrder() {
+  alert('下单成功！运单号：HT' + String(Date.now()).slice(-6) + '\n已为您安排发货，请保持手机畅通。');
+  goBack();
+}
+
+// ===== 极速制单提交 =====
+function submitQuickOrder() {
+  // 获取表单数据
+  var senderName = document.getElementById('qo-sender-name').value.trim();
+  var senderPhone = document.getElementById('qo-sender-phone').value.trim();
+  var senderAddr = document.getElementById('qo-sender-addr').value.trim();
+  var senderStation = document.getElementById('qo-sender-station').value;
+  var receiverName = document.getElementById('qo-receiver-name').value.trim();
+  var receiverPhone = document.getElementById('qo-receiver-phone').value.trim();
+  var receiverAddr = document.getElementById('qo-receiver-addr').value.trim();
+  var receiverStation = document.getElementById('qo-receiver-station').value;
+  var goodsName = document.getElementById('qo-goods-name').value.trim();
+  var goodsQty = document.getElementById('qo-goods-qty').value;
+  var payType = document.getElementById('qo-pay-type').value;
+  var codRaw = document.getElementById('qo-cod-amount').value.trim();
+  var codAmount = codRaw ? parseFloat(codRaw) : 0;
+  var remark = document.getElementById('qo-remark').value.trim();
+
+  // 验证必填字段
+  if (!senderName) { alert('请填写发货人姓名'); return; }
+  if (!senderPhone || !/^1\d{10}$/.test(senderPhone)) { alert('请填写正确的发货人手机号'); return; }
+  if (!senderAddr) { alert('请填写发货地址'); return; }
+  if (!receiverName) { alert('请填写收货人姓名'); return; }
+  if (!receiverPhone || !/^1\d{10}$/.test(receiverPhone)) { alert('请填写正确的收货人手机号'); return; }
+  if (!receiverAddr) { alert('请填写收货地址'); return; }
+  if (!receiverStation) { alert('请选择目的站点'); return; }
+  if (!goodsName) { alert('请填写货物名称'); return; }
+  if (!goodsQty || goodsQty < 1) { alert('请填写货物件数'); return; }
+  if (codAmount < 0) { alert('代收款金额不能为负数'); return; }
+
+  // 生成运单号
+  var waybillNo = 'HT' + String(Date.now()).slice(-6);
+
+  // 构建确认信息
+  var msg = '制单成功！\n\n';
+  msg += '运单号：' + waybillNo + '\n';
+  msg += '发货人：' + senderName + ' ' + senderPhone + '\n';
+  msg += '发货地址：' + senderAddr + '\n';
+  msg += '收货人：' + receiverName + ' ' + receiverPhone + '\n';
+  msg += '收货地址：' + receiverAddr + '\n';
+  msg += '目的站点：' + receiverStation + '\n';
+  msg += '货物：' + goodsName + ' × ' + goodsQty + '件\n';
+  if (codAmount > 0) { msg += '代收款：¥' + codAmount.toFixed(2) + '\n'; }
+  msg += '付款方式：' + payType + '\n\n';
+  msg += '运单已提交，请等待站点管理员确认运费。\n';
+  msg += '确认后您将收到通知。';
+
+  alert(msg);
+
+  // 保存到 localStorage，状态为"待划价"，等待站点管理员填写运费
+  var quickOrders = JSON.parse(localStorage.getItem('ht_quick_orders') || '[]');
+  quickOrders.push({
+    waybillNo: waybillNo,
+    senderName: senderName,
+    senderPhone: senderPhone,
+    senderAddr: senderAddr,
+    senderStation: senderStation,
+    receiverName: receiverName,
+    receiverPhone: receiverPhone,
+    receiverAddr: receiverAddr,
+    receiverStation: receiverStation,
+    goodsName: goodsName,
+    goodsQty: goodsQty,
+    payType: payType,
+    codAmount: codAmount,
+    remark: remark,
+    fee: null,           // 运费由站点管理员在"运费划价"中填写
+    status: '待划价',     // 待站点管理员划价
+    createdAt: new Date().toISOString()
+  });
+  localStorage.setItem('ht_quick_orders', JSON.stringify(quickOrders));
+
+  goBack();
+}
+
+// 更新付款方式显示
+function updatePayLabel() {
+  var payType = document.getElementById('qo-pay-type').value;
+  document.getElementById('qo-pay-label').textContent = payType;
+}
+
+function togglePay(type) {
+  const sw = document.getElementById(type === 'pts' ? 'pts-sw' : 'bal-sw');
+  sw.classList.toggle('off');
+}
+
+function doPayment() {
+  alert('支付成功！✅\n微信已扣款 ¥60.00\n积分抵扣 ¥12.50 已使用\n余额抵扣 ¥47.50 已扣除\n\n运单 HT000148 已确认付款，货物将尽快安排发运。');
+  goBack();
+}
+
+// ===== 余额充值逻辑 =====
+
+// 读取管理员配置的充值比例（默认0，不赠送）
+// 配置存在 localStorage 的 recharge_config，由后台管理员写入
+// 格式：{ rate: 0.10, enabled: true, presets: [30, 50, 100, 200, 500] }
+function getRechargeConfig() {
+  try {
+    var cfg = JSON.parse(localStorage.getItem('recharge_config') || '{}');
+    return {
+      rate:     typeof cfg.rate === 'number'    ? cfg.rate    : 0.10,
+      enabled:  cfg.enabled !== false,
+      presets:  Array.isArray(cfg.presets)      ? cfg.presets : [30, 50, 100, 200, 500]
+    };
+  } catch(e) {
+    return { rate: 0.10, enabled: true, presets: [30, 50, 100, 200, 500] };
+  }
+}
+
+// 充值历史（存 localStorage）
+function getRechargeLog() {
+  return JSON.parse(localStorage.getItem('recharge_log') || '[]');
+}
+function saveRechargeLog(log) {
+  localStorage.setItem('recharge_log', JSON.stringify(log));
+}
+
+var _rechargeAmount = 0; // 当前选中充值金额
+
+function initRechargePage() {
+  var cfg = getRechargeConfig();
+  var rate = cfg.rate;
+  var pct  = Math.round(rate * 100);
+
+  // 更新 header 比例徽章
+  var rateBadge = document.getElementById('recharge-rate-badge');
+  if (rateBadge) {
+    rateBadge.textContent = cfg.enabled && rate > 0 ? '充100送' + pct + '%' : '暂无赠送';
+    rateBadge.style.color = cfg.enabled && rate > 0 ? '#ffe082' : 'rgba(255,255,255,0.6)';
+  }
+
+  // 活动横幅
+  var banner = document.getElementById('recharge-promo-banner');
+  var promoTitle = document.getElementById('recharge-promo-title');
+  var promoDesc  = document.getElementById('recharge-promo-desc');
+  if (banner) {
+    if (cfg.enabled && rate > 0) {
+      banner.style.display = 'flex';
+      if (promoTitle) promoTitle.textContent = '充值赠送活动进行中';
+      if (promoDesc)  promoDesc.textContent  = '每充值100元到账' + (100 + pct) + '元，多充多得！';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  // 渲染快捷金额
+  var presetsEl = document.getElementById('recharge-presets');
+  if (presetsEl) {
+    presetsEl.innerHTML = cfg.presets.map(function(amt) {
+      var bonus = cfg.enabled && rate > 0 ? Math.floor(amt * rate * 100) / 100 : 0;
+      return '<div class="recharge-preset" onclick="selectRechargePreset(' + amt + ')">' +
+        '<div style="font-size:18px;font-weight:700;color:#1a1a2e">¥' + amt + '</div>' +
+        (bonus > 0
+          ? '<div style="font-size:11px;color:#e8521a;margin-top:2px;font-weight:500">送¥' + bonus.toFixed(0) + '</div>'
+          : '<div style="font-size:11px;color:#aaa;margin-top:2px">无赠送</div>') +
+      '</div>';
+    }).join('');
+  }
+
+  // 从 currentUser 更新当前余额显示（保证进入页面时是最新值）
+  syncUserBalanceUI();
+
+  // 重置状态
+  _rechargeAmount = 0;
+  var inp = document.getElementById('recharge-custom-input');
+  if (inp) inp.value = '';
+  updateRechargePreview(0);
+  renderRechargeLog();
+}
+
+function selectRechargePreset(amt) {
+  _rechargeAmount = amt;
+  // 清空自定义输入
+  var inp = document.getElementById('recharge-custom-input');
+  if (inp) inp.value = '';
+  // 高亮选中
+  var items = document.querySelectorAll('.recharge-preset');
+  items.forEach(function(el) {
+    var isSelected = el.textContent.indexOf('¥' + amt) >= 0 && el.onclick && el.onclick.toString().indexOf('(' + amt + ')') >= 0;
+    el.style.background    = isSelected ? '#fff5f0' : '#f7f7f7';
+    el.style.borderColor   = isSelected ? '#e8521a' : '#eee';
+  });
+  updateRechargePreview(amt);
+}
+
+function onRechargeCustomInput() {
+  var inp = document.getElementById('recharge-custom-input');
+  var val = parseFloat(inp.value) || 0;
+  _rechargeAmount = val;
+  // 取消快捷金额高亮
+  var items = document.querySelectorAll('.recharge-preset');
+  items.forEach(function(el) { el.style.background = '#f7f7f7'; el.style.borderColor = '#eee'; });
+  updateRechargePreview(val);
+}
+
+function updateRechargePreview(amt) {
+  var cfg  = getRechargeConfig();
+  var bonus = cfg.enabled && cfg.rate > 0 ? Math.floor(amt * cfg.rate * 100) / 100 : 0;
+  var credit = amt + bonus;
+
+  document.getElementById('preview-pay-amt').textContent    = '¥' + amt.toFixed(2);
+  document.getElementById('preview-gift-amt').textContent   = '+¥' + bonus.toFixed(2);
+  document.getElementById('preview-credit-amt').textContent = '¥' + credit.toFixed(2);
+
+  var btn = document.getElementById('recharge-submit-btn');
+  if (btn) {
+    if (amt >= 1) {
+      btn.style.opacity        = '1';
+      btn.style.pointerEvents  = 'auto';
+      btn.textContent          = '微信支付 ¥' + amt.toFixed(2) + '（到账¥' + credit.toFixed(2) + '）';
+    } else {
+      btn.style.opacity        = '0.5';
+      btn.style.pointerEvents  = 'none';
+      btn.textContent          = '请选择或输入充值金额';
+    }
+  }
+}
+
+function doRecharge() {
+  var amt = _rechargeAmount;
+  if (!amt || amt < 1) return;
+  var cfg   = getRechargeConfig();
+  var bonus  = cfg.enabled && cfg.rate > 0 ? Math.floor(amt * cfg.rate * 100) / 100 : 0;
+  var credit = amt + bonus;
+  var now    = new Date();
+  var ts     = now.getFullYear() + '-' +
+               String(now.getMonth()+1).padStart(2,'0') + '-' +
+               String(now.getDate()).padStart(2,'0') + ' ' +
+               String(now.getHours()).padStart(2,'0') + ':' +
+               String(now.getMinutes()).padStart(2,'0');
+
+  // 模拟写入充值记录
+  var log = getRechargeLog();
+  log.unshift({ time: ts, pay: amt, bonus: bonus, credit: credit, orderNo: 'RC' + Date.now() });
+  if (log.length > 20) log = log.slice(0, 20);
+  saveRechargeLog(log);
+
+  alert('充值成功！✅\n\n微信支付：¥' + amt.toFixed(2) +
+    (bonus > 0 ? '\n赠送金额：¥' + bonus.toFixed(2) : '') +
+    '\n到账余额：¥' + credit.toFixed(2) +
+    '\n\n余额已即时到账，可用于运费抵扣。');
+
+  // 更新 currentUser 余额 → 持久化 → 同步所有 UI
+  currentUser.balance = currentUser.balance + credit;
+  saveUserWallet();
+  syncUserBalanceUI();
+
+  // 重置金额
+  _rechargeAmount = 0;
+  var inp = document.getElementById('recharge-custom-input');
+  if (inp) inp.value = '';
+  updateRechargePreview(0);
+  // 刷新快捷按钮高亮
+  var items = document.querySelectorAll('.recharge-preset');
+  items.forEach(function(el) { el.style.background = '#f7f7f7'; el.style.borderColor = '#eee'; });
+  renderRechargeLog();
+}
+
+function renderRechargeLog() {
+  var el = document.getElementById('recharge-log-list');
+  if (!el) return;
+  var log = getRechargeLog();
+  if (!log.length) {
+    el.innerHTML = '<div style="text-align:center;padding:20px 0;color:#ccc;font-size:13px">暂无充值记录</div>';
+    return;
+  }
+  el.innerHTML = log.map(function(r) {
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f5f5f5">' +
+      '<div>' +
+        '<div style="font-size:13px;color:#1a1a2e">微信充值 ¥' + r.pay.toFixed(2) +
+          (r.bonus > 0 ? '<span style="font-size:11px;color:#16a34a;margin-left:6px">+赠¥' + r.bonus.toFixed(2) + '</span>' : '') + '</div>' +
+        '<div style="font-size:11px;color:#aaa;margin-top:2px">' + r.time + '</div>' +
+      '</div>' +
+      '<div style="text-align:right">' +
+        '<div style="font-size:15px;font-weight:600;color:#e8521a">+¥' + r.credit.toFixed(2) + '</div>' +
+        '<div style="font-size:10px;color:#ccc;margin-top:2px">' + r.orderNo + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// ===== 积分明细逻辑 =====
+var pointLogData = [
+  { time: '2026-05-21 08:30', type: '每日签到', change: 0.50, remark: '连续签到第5天' },
+  { time: '2026-05-20 08:25', type: '每日签到', change: 0.50, remark: '连续签到第4天' },
+  { time: '2026-05-19 16:42', type: '运费抵扣', change: -3.00, remark: '运单 HT001482' },
+  { time: '2026-05-19 08:10', type: '每日签到', change: 0.50, remark: '连续签到第3天' },
+  { time: '2026-05-18 08:05', type: '每日签到', change: 0.50, remark: '连续签到第2天' },
+  { time: '2026-05-17 11:20', type: '运费抵扣', change: -2.00, remark: '运单 HT001359' },
+  { time: '2026-05-17 07:55', type: '每日签到', change: 0.50, remark: '连续签到第1天' },
+  { time: '2026-05-16 08:30', type: '每日签到', change: 0.50, remark: '完成运单奖励' },
+  { time: '2026-05-15 15:10', type: '运费抵扣', change: -1.50, remark: '运单 HT001201' },
+  { time: '2026-05-15 08:00', type: '每日签到', change: 0.50, remark: '完成运单奖励' },
+];
+
+function renderPointLog() {
+  // 更新当前积分显示
+  var curEl = document.getElementById('pointlog-cur-points');
+  if (curEl) curEl.textContent = currentUser.points.toFixed(1);
+
+  // 计算累计获得
+  var totalIn = 0;
+  for (var i = 0; i < pointLogData.length; i++) {
+    if (pointLogData[i].change > 0) totalIn += pointLogData[i].change;
+  }
+  var totalEl = document.getElementById('pointlog-total-in');
+  if (totalEl) totalEl.textContent = '+' + totalIn.toFixed(1);
+
+  // 渲染明细列表
+  var listEl = document.getElementById('pointlog-list');
+  if (!listEl) return;
+
+  // 从 currentUser.points 往前推算每条记录的余额
+  var runningBalance = currentUser.points;
+  var rows = [];
+  for (var i = 0; i < pointLogData.length; i++) {
+    var item = pointLogData[i];
+    var isIncome = item.change > 0;
+    var color = isIncome ? '#16a34a' : '#dc2626';
+    var prefix = isIncome ? '+' : '';
+    rows.push(
+      '<div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #f5f5f5">' +
+        '<div style="width:38px;height:38px;border-radius:50%;background:' + (isIncome ? '#f0fdf4' : '#fef2f2') + ';display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;margin-right:12px">' + (isIncome ? '📥' : '📤') + '</div>' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-size:14px;color:#1a1a2e;font-weight:500">' + item.type + '</div>' +
+          '<div style="font-size:11px;color:#aaa;margin-top:2px">' + item.time + (item.remark ? ' · ' + item.remark : '') + '</div>' +
+        '</div>' +
+        '<div style="text-align:right;flex-shrink:0">' +
+          '<div style="font-size:16px;font-weight:600;color:' + color + '">' + prefix + item.change.toFixed(2) + '</div>' +
+          '<div style="font-size:11px;color:#ccc;margin-top:2px">余额 ' + runningBalance.toFixed(2) + '</div>' +
+        '</div>' +
+      '</div>'
+    );
+    runningBalance = runningBalance - item.change;
+    runningBalance = Math.round(runningBalance * 100) / 100;
+  }
+
+  listEl.innerHTML = rows.join('') ||
+    '<div style="text-align:center;padding:40px 0;color:#ccc;font-size:13px">暂无积分变动记录</div>';
+}
+
+// ===== 余额明细逻辑 =====
+// 模拟余额变动数据（含充值收入 + 运费支出）
+var balanceLogData = [
+  { time: '2026-05-21 08:30', type: '运费支出', change: -15.00, remark: '运单 HT001512 · 临沂→费县', orderNo: 'HT001512' },
+  { time: '2026-05-20 14:20', type: '微信充值', change: 100.00, remark: '充值赠送 ¥10.00', orderNo: 'RC1716789120' },
+  { time: '2026-05-20 08:25', type: '运费支出', change: -12.00, remark: '运单 HT001488 · 临沂→平邑', orderNo: 'HT001488' },
+  { time: '2026-05-19 10:15', type: '运费支出', change: -22.50, remark: '运单 HT001420 · 临沂→沂水', orderNo: 'HT001420' },
+  { time: '2026-05-18 16:30', type: '微信充值', change: 50.00, remark: '充值赠送 ¥5.00', orderNo: 'RC1716189120' },
+  { time: '2026-05-18 09:10', type: '运费支出', change: -8.00, remark: '运单 HT001359 · 临沂→蒙阴', orderNo: 'HT001359' },
+  { time: '2026-05-17 11:00', type: '运费支出', change: -18.00, remark: '运单 HT001301 · 临沂→莒南', orderNo: 'HT001301' },
+  { time: '2026-05-16 15:40', type: '签到奖励', change: 2.00, remark: '连续签到7天奖励入余额' },
+  { time: '2026-05-16 08:30', type: '运费支出', change: -25.00, remark: '运单 HT001245 · 临沂→郯城', orderNo: 'HT001245' },
+  { time: '2026-05-15 13:20', type: '微信充值', change: 100.00, remark: '充值赠送 ¥10.00', orderNo: 'RC1715289120' },
+  { time: '2026-05-15 08:00', type: '运费支出', change: -10.00, remark: '运单 HT001201 · 临沂→临沭', orderNo: 'HT001201' },
+];
+
+function renderBalanceLog() {
+  // 更新当前余额显示
+  var curEl = document.getElementById('balancelog-cur-balance');
+  if (curEl) curEl.textContent = '¥' + currentUser.balance.toFixed(2);
+
+  // 计算累计充值
+  var totalIn = 0;
+  for (var i = 0; i < balanceLogData.length; i++) {
+    if (balanceLogData[i].change > 0) totalIn += balanceLogData[i].change;
+  }
+  var totalEl = document.getElementById('balancelog-total-in');
+  if (totalEl) totalEl.textContent = '¥' + totalIn.toFixed(2);
+
+  // 渲染明细列表
+  var listEl = document.getElementById('balancelog-list');
+  if (!listEl) return;
+
+  // 从 currentUser.balance 往前推算每条记录的余额
+  var runningBalance = currentUser.balance;
+  var rows = [];
+  for (var i = 0; i < balanceLogData.length; i++) {
+    var item = balanceLogData[i];
+    var isIncome = item.change > 0;
+    var color = isIncome ? '#16a34a' : '#dc2626';
+    var prefix = isIncome ? '+' : '';
+    rows.push(
+      '<div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #f5f5f5">' +
+        '<div style="width:38px;height:38px;border-radius:50%;background:' + (isIncome ? '#f0fdf4' : '#fef2f2') + ';display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;margin-right:12px">' + (isIncome ? '📥' : '📤') + '</div>' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-size:14px;color:#1a1a2e;font-weight:500">' + item.type + '</div>' +
+          '<div style="font-size:11px;color:#aaa;margin-top:2px">' + item.time + (item.remark ? ' · ' + item.remark : '') + '</div>' +
+        '</div>' +
+        '<div style="text-align:right;flex-shrink:0">' +
+          '<div style="font-size:16px;font-weight:600;color:' + color + '">' + prefix + '¥' + Math.abs(item.change).toFixed(2) + '</div>' +
+          '<div style="font-size:11px;color:#ccc;margin-top:2px">余额 ¥' + runningBalance.toFixed(2) + '</div>' +
+        '</div>' +
+      '</div>'
+    );
+    runningBalance = runningBalance - item.change;
+    runningBalance = Math.round(runningBalance * 100) / 100;
+  }
+
+  listEl.innerHTML = rows.join('') ||
+    '<div style="text-align:center;padding:40px 0;color:#ccc;font-size:13px">暂无余额变动记录</div>';
+}
+
+// ===== 运单明细逻辑 =====
+var waybillFilter = 'all'; // all | send | recv
+
+function renderWaybillList() {
+  var sendCount = 0, recvCount = 0, totalFee = 0;
+  for (var i = 0; i < trackWaybills.length; i++) {
+    if (trackWaybills[i].type === 'send') sendCount++;
+    else recvCount++;
+    totalFee += trackWaybills[i].fee;
+  }
+
+  document.getElementById('waybill-total-count').textContent = trackWaybills.length;
+  document.getElementById('waybill-send-count').textContent = sendCount;
+  document.getElementById('waybill-recv-count').textContent = recvCount;
+  document.getElementById('waybill-total-fee').textContent = '¥' + totalFee;
+
+  filterWaybills(waybillFilter);
+}
+
+function filterWaybills(type) {
+  waybillFilter = type;
+  // 更新Tab状态
+  var tabs = document.querySelectorAll('.waybill-tab');
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+  var activeTab = document.getElementById('wtab-' + type);
+  if (activeTab) activeTab.classList.add('active');
+
+  // 筛选数据
+  var list = [];
+  for (var i = 0; i < trackWaybills.length; i++) {
+    if (type === 'all' || trackWaybills[i].type === type) {
+      list.push(trackWaybills[i]);
+    }
+  }
+
+  // 渲染
+  var listEl = document.getElementById('waybill-list');
+  if (!listEl) return;
+
+  if (list.length === 0) {
+    listEl.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#ccc;font-size:14px"><div style="font-size:40px;margin-bottom:12px">📭</div>暂无运单记录</div>';
+    return;
+  }
+
+  var statusColors = { '运输中': '#e8521a', '已发出': '#2196f3', '待发车': '#ff9800', '已到达': '#4caf50' };
+  var rows = [];
+  for (var i = 0; i < list.length; i++) {
+    var wb = list[i];
+    var isSend = wb.type === 'send';
+    var typeLabel = isSend ? '发出' : '收入';
+    var typeColor = isSend ? '#8bc34a' : '#42a5f5';
+    var sc = statusColors[wb.status] || '#999';
+
+    rows.push(
+      '<div style="background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+          '<div style="display:flex;align-items:center;gap:8px">' +
+            '<span style="font-size:12px;color:#999;font-family:monospace">' + wb.no + '</span>' +
+            '<span style="font-size:10px;padding:2px 6px;border-radius:4px;background:' + typeColor + ';color:#fff">' + typeLabel + '</span>' +
+          '</div>' +
+          '<span style="font-size:12px;padding:3px 8px;border-radius:4px;background:' + sc + '15;color:' + sc + ';font-weight:500">' + wb.status + '</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between">' +
+          '<div style="flex:1;min-width:0">' +
+            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">' +
+              '<span style="font-size:14px;color:#1a1a2e;font-weight:500">' + wb.from + '</span>' +
+              '<span style="color:#ccc">→</span>' +
+              '<span style="font-size:14px;color:#1a1a2e;font-weight:500">' + wb.to + '</span>' +
+            '</div>' +
+            '<div style="font-size:12px;color:#888">' + wb.goods + ' × ' + wb.qty + '件</div>' +
+            '<div style="font-size:11px;color:#bbb;margin-top:2px">' + wb.date + '</div>' +
+          '</div>' +
+          '<div style="text-align:right;flex-shrink:0;margin-left:12px">' +
+            '<div style="font-size:18px;font-weight:700;color:#e8521a">¥' + wb.fee + '</div>' +
+            '<div style="font-size:11px;color:#bbb">运费</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  listEl.innerHTML = rows.join('');
+}
+
+// ===== 客户明细逻辑 =====
+// 从运单数据自动提取往来客户
+function buildCustomerData() {
+  var map = {};
+  var idCounter = 1;
+
+  // 安全检查
+  if (typeof trackWaybills === 'undefined' || !trackWaybills) {
+    return [];
+  }
+
+  // 模拟客户信息库（按客户姓名索引）
+  var custInfo = {
+    '王建国': { phone: '13853910001', address: '临沂市兰山区物流园A区3栋' },
+    '李秀英': { phone: '13853920002', address: '平邑县物流中心西侧' },
+    '赵志强': { phone: '13853930003', address: '蒙阴县腾达路18号' },
+    '刘大伟': { phone: '13853940004', address: '沂水县工业园B栋101' },
+    '陈桂芳': { phone: '13853950005', address: '莒南县物流城3号库' },
+  };
+
+  for (var i = 0; i < trackWaybills.length; i++) {
+    var wb = trackWaybills[i];
+    var custName, custStation, custType;
+
+    if (wb.type === 'send') {
+      // 发出运单：收货方是客户，to 是对方站点
+      custName = wb.receiverName;
+      custStation = wb.to;
+      custType = '收货';
+    } else {
+      // 收入运单：发货方是客户，from 是对方站点
+      custName = wb.senderName;
+      custStation = wb.from;
+      custType = '发货';
+    }
+
+    // 跳过本站（名字是张明说明是本站的用户）
+    if (custName === '张明') continue;
+
+    if (!map[custName]) {
+      map[custName] = {
+        id: 'c' + (idCounter++),
+        name: custName,
+        station: custStation,
+        phone: custInfo[custName] ? custInfo[custName].phone : '',
+        address: custInfo[custName] ? custInfo[custName].address : '',
+        type: custType,
+        source: 'auto'
+      };
+    }
+  }
+
+  // 转数组
+  var arr = [];
+  for (var key in map) { arr.push(map[key]); }
+  return arr;
+}
+
+var customerData = []; // 由 renderCustomerList() 首次调用时构建
+var customerCurrentType = 'send'; // 编辑弹窗当前选中类型
+var customerEditingId = null;     // 正在编辑的客户id，null=新增
+var customerDeletedIds = {};      // 已删除的自动客户id集合
+
+function renderCustomerList() {
+  // 重新构建数据（以运单为准）
+  var autoData = buildCustomerData();
+  // 合并手动添加的数据
+  for (var i = 0; i < customerData.length; i++) {
+    if (customerData[i].source === 'manual') {
+      autoData.push(customerData[i]);
+    }
+  }
+  // 过滤已删除的自动客户
+  var filtered = [];
+  for (var i = 0; i < autoData.length; i++) {
+    if (!customerDeletedIds[autoData[i].id]) {
+      filtered.push(autoData[i]);
+    }
+  }
+  customerData = filtered;
+
+  // 更新统计
+  var sendCount = 0, recvCount = 0;
+  for (var i = 0; i < customerData.length; i++) {
+    if (customerData[i].type === '发货') sendCount++;
+    else recvCount++;
+  }
+  document.getElementById('cust-total-count').textContent = customerData.length;
+  document.getElementById('cust-send-count').textContent = sendCount;
+  document.getElementById('cust-recv-count').textContent = recvCount;
+
+  // 清空搜索框
+  var searchInput = document.getElementById('cust-search-input');
+  if (searchInput) searchInput.value = '';
+
+  // 渲染列表
+  doRenderCustomerList(customerData);
+}
+
+function doRenderCustomerList(data) {
+  var listEl = document.getElementById('customer-list');
+  if (!listEl) return;
+
+  if (data.length === 0) {
+    listEl.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#ccc;font-size:14px"><div style="font-size:40px;margin-bottom:12px">📭</div>暂无客户信息</div>';
+    return;
+  }
+
+  var rows = [];
+  for (var i = 0; i < data.length; i++) {
+    var c = data[i];
+    var isSend = c.type === '发货';
+    var typeColor = isSend ? '#42a5f5' : '#8bc34a';
+    var typeBg = isSend ? '#eff6ff' : '#f0fdf4';
+    var sourceLabel = c.source === 'auto' ? '自动' : '手动';
+    var sourceColor = c.source === 'auto' ? '#bbb' : '#e8521a';
+
+    rows.push(
+      '<div style="background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">' +
+          '<div style="display:flex;align-items:center;gap:8px">' +
+            '<div style="width:40px;height:40px;border-radius:50%;background:' + typeBg + ';display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">' + (isSend ? '📤' : '📥') + '</div>' +
+            '<div style="flex:1;min-width:0">' +
+              '<div style="font-size:15px;font-weight:600;color:#1a1a2e;line-height:1.4">' + (c.name || '(无名称)') + '</div>' +
+              '<div style="font-size:11px;color:#aaa;margin-top:2px">' +
+                '<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:' + typeBg + ';color:' + typeColor + ';font-size:10px;margin-right:4px">' + c.type + '</span>' +
+                (c.station ? '<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#f3f4f6;color:#888;font-size:10px">🏢 ' + c.station + '</span>' : '') +
+                '<span style="font-size:10px;color:' + sourceColor + ';margin-left:4px">' + sourceLabel + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-shrink:0;margin-left:8px">' +
+            '<button onclick="openCustomerEdit(\'' + c.id + '\')" style="width:28px;height:28px;border-radius:50%;border:1px solid #e2e8f0;background:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#888;flex-shrink:0">✏️</button>' +
+            '<button onclick="deleteCustomer(\'' + c.id + '\')" style="width:28px;height:28px;border-radius:50%;border:1px solid #fee2e2;background:#fef2f2;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#dc2626;flex-shrink:0">🗑</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:12px;color:#888;margin-bottom:4px">📞 ' + (c.phone || '未填写') + '</div>' +
+        '<div style="font-size:12px;color:#888">📍 ' + (c.address || '未填写') + '</div>' +
+      '</div>'
+    );
+  }
+
+  listEl.innerHTML = rows.join('');
+}
+
+function searchCustomers() {
+  var keyword = (document.getElementById('cust-search-input').value || '').trim().toLowerCase();
+  if (!keyword) {
+    doRenderCustomerList(customerData);
+    return;
+  }
+
+  var filtered = [];
+  for (var i = 0; i < customerData.length; i++) {
+    var c = customerData[i];
+    if (c.name.toLowerCase().indexOf(keyword) !== -1 ||
+        (c.phone || '').indexOf(keyword) !== -1 ||
+        (c.address || '').toLowerCase().indexOf(keyword) !== -1 ||
+        (c.station || '').toLowerCase().indexOf(keyword) !== -1 ||
+        c.type.indexOf(keyword) !== -1) {
+      filtered.push(c);
+    }
+  }
+
+  doRenderCustomerList(filtered);
+}
+
+function openCustomerEdit(id) {
+  customerEditingId = id || null;
+  var modal = document.getElementById('customerEditModal');
+  var title = document.getElementById('cust-modal-title');
+
+  if (id) {
+    // 编辑模式
+    title.textContent = '编辑客户';
+    var c = null;
+    for (var i = 0; i < customerData.length; i++) {
+      if (customerData[i].id === id) { c = customerData[i]; break; }
+    }
+    if (c) {
+      document.getElementById('cust-edit-name').value = c.name;
+      document.getElementById('cust-edit-phone').value = c.phone;
+      document.getElementById('cust-edit-addr').value = c.address;
+      document.getElementById('cust-edit-station').value = c.station || '';
+      setCustType(c.type === '发货' ? 'send' : 'recv');
+    }
+  } else {
+    // 新增模式
+    title.textContent = '添加客户';
+    document.getElementById('cust-edit-name').value = '';
+    document.getElementById('cust-edit-phone').value = '';
+    document.getElementById('cust-edit-addr').value = '';
+    document.getElementById('cust-edit-station').value = '';
+    setCustType('send');
+  }
+
+  modal.style.display = 'block';
+}
+
+function closeCustomerEdit() {
+  document.getElementById('customerEditModal').style.display = 'none';
+  customerEditingId = null;
+}
+
+function setCustType(type) {
+  customerCurrentType = type;
+  var sendEl = document.getElementById('cust-type-send');
+  var recvEl = document.getElementById('cust-type-recv');
+  if (type === 'send') {
+    sendEl.style.background = '#eff6ff';
+    sendEl.style.color = '#2196f3';
+    sendEl.style.borderColor = '#2196f3';
+    sendEl.style.fontWeight = '600';
+    recvEl.style.background = '#fff';
+    recvEl.style.color = '#888';
+    recvEl.style.borderColor = '#e2e8f0';
+    recvEl.style.fontWeight = 'normal';
+  } else {
+    recvEl.style.background = '#f0fdf4';
+    recvEl.style.color = '#16a34a';
+    recvEl.style.borderColor = '#16a34a';
+    recvEl.style.fontWeight = '600';
+    sendEl.style.background = '#fff';
+    sendEl.style.color = '#888';
+    sendEl.style.borderColor = '#e2e8f0';
+    sendEl.style.fontWeight = 'normal';
+  }
+}
+
+function saveCustomer() {
+  var name = (document.getElementById('cust-edit-name').value || '').trim();
+  var phone = (document.getElementById('cust-edit-phone').value || '').trim();
+  var addr = (document.getElementById('cust-edit-addr').value || '').trim();
+  var station = (document.getElementById('cust-edit-station').value || '').trim();
+
+  if (!name) { alert('请输入客户姓名'); return; }
+  if (!phone) { alert('请输入电话号码'); return; }
+
+  if (customerEditingId) {
+    // 编辑
+    for (var i = 0; i < customerData.length; i++) {
+      if (customerData[i].id === customerEditingId) {
+        customerData[i].name = name;
+        customerData[i].phone = phone;
+        customerData[i].address = addr;
+        customerData[i].station = station;
+        customerData[i].type = customerCurrentType === 'send' ? '发货' : '收货';
+        break;
+      }
+    }
+  } else {
+    // 新增
+    customerData.push({
+      id: 'cm' + Date.now(),
+      name: name,
+      phone: phone,
+      address: addr,
+      station: station,
+      type: customerCurrentType === 'send' ? '发货' : '收货',
+      source: 'manual'
+    });
+  }
+
+  closeCustomerEdit();
+  renderCustomerList();
+}
+
+function deleteCustomer(id) {
+  var cname = '';
+  for (var i = 0; i < customerData.length; i++) {
+    if (customerData[i].id === id) { cname = customerData[i].name; break; }
+  }
+  // 自定义确认弹窗（因 preview iframe 中 confirm 被拦截）
+  showConfirm(
+    '确定要删除客户"' + cname + '"吗？<br><small style="color:#888">自动提取的客户会在运单刷新后重新出现</small>',
+    function() {
+      // 标记为已删除（用于 auto 数据重建时过滤）
+      customerDeletedIds[id] = true;
+
+      var newData = [];
+      for (var i = 0; i < customerData.length; i++) {
+        if (customerData[i].id !== id) newData.push(customerData[i]);
+      }
+      customerData = newData;
+      renderCustomerList();
+    }
+  );
+}
+
+// ===== 自定义确认弹窗 =====
+var _confirmCallback = null;
+function showConfirm(msg, callback) {
+  document.getElementById('confirm-msg').innerHTML = msg;
+  _confirmCallback = callback;
+  document.getElementById('customConfirm').style.display = 'block';
+}
+function hideConfirm() {
+  document.getElementById('customConfirm').style.display = 'none';
+  _confirmCallback = null;
+}
+function confirmOK() {
+  var cb = _confirmCallback;
+  hideConfirm();
+  if (cb) cb();
+}
+// ===== 联系客服逻辑 =====
+function renderContactPage() {
+  // 读取站点联系方式配置
+  var station = currentUser.station || '费县站';
+  var contacts = JSON.parse(localStorage.getItem('station_contacts') || '{}');
+  var cfg = contacts[station] || {};
+
+  // 显示站点名
+  var stEl = document.getElementById('contact-station-name');
+  if (stEl) stEl.textContent = station;
+
+  // 二维码
+  var qrImg = document.getElementById('contact-qr-img');
+  var qrPlaceholder = document.getElementById('contact-qr-placeholder');
+  if (cfg.qrcode) {
+    if (qrImg) { qrImg.src = cfg.qrcode; qrImg.style.display = 'block'; }
+    if (qrPlaceholder) qrPlaceholder.style.display = 'none';
+  } else {
+    if (qrImg) qrImg.style.display = 'none';
+    if (qrPlaceholder) qrPlaceholder.style.display = 'block';
+  }
+
+  // 电话
+  var phoneText = document.getElementById('contact-phone-text');
+  var phoneLink = document.getElementById('contact-phone-link');
+  if (cfg.phone) {
+    if (phoneText) phoneText.textContent = cfg.phone;
+    if (phoneLink) phoneLink.href = 'tel:' + cfg.phone;
+  } else {
+    if (phoneText) phoneText.textContent = '暂未设置';
+    if (phoneLink) phoneLink.href = 'tel:';
+  }
+}
+
+// ===== 结算页逻辑 =====
+// 模拟待结算运单数据
+// 类型说明：
+//   sendPrepaid  —— 该用户寄出 + 付款方式=预付（用户自己付运费）
+//   recvCOD      —— 该用户收到 + 付款方式=到付（货到付款，收件时结算）
+const settleWaybills = {
+  sendPrepaid: [
+    { no: 'HT001482', from: '费县站', to: '临沂总仓', goods: '茶叶',   qty: 3, fee: 45,  cod: 0,   date: '05-17' },
+    { no: 'HT001359', from: '费县站', to: '平邑站',   goods: '日用品', qty: 5, fee: 78,  cod: 0,   date: '05-16' },
+    { no: 'HT001201', from: '费县站', to: '蒙阴站',   goods: '建材',   qty: 8, fee: 130, cod: 0,   date: '05-14' },
+  ],
+  recvCOD: [
+    { no: 'HT001430', from: '沂水站',   to: '费县站', goods: '花生油', qty: 2, fee: 38,  cod: 200, date: '05-18' },
+    { no: 'HT001388', from: '莒南站',   to: '费县站', goods: '食品',   qty: 4, fee: 62,  cod: 0,   date: '05-16' },
+  ]
+};
+
+var currentSettleTab = 0; // 0=寄出预付, 1=收到到付
+
+function gotoSettle() {
+  gotoTab('page-settle');
+  renderSettlePage();
+}
+
+function renderSettlePage() {
+  var list0 = settleWaybills.recvCOD;
+  var list1 = settleWaybills.sendPrepaid;
+
+  // 更新 badge
+  document.getElementById('settleBadge0').textContent = list0.length;
+  document.getElementById('settleBadge1').textContent = list1.length;
+
+  // 统计摘要（全部合并）
+  var allList = list0.concat(list1);
+  var totalAmt = allList.reduce(function(s, w) { return s + w.fee + (w.cod || 0); }, 0);
+  document.getElementById('settleCountVal').textContent = allList.length;
+  document.getElementById('settleAmtVal').textContent = '¥' + totalAmt;
+
+  renderSettleList();
+}
+
+function switchSettleTab(idx) {
+  currentSettleTab = idx;
+  document.getElementById('settleTab0').classList.toggle('active', idx === 0);
+  document.getElementById('settleTab1').classList.toggle('active', idx === 1);
+  renderSettleList();
+}
+
+function renderSettleList() {
+  var list = currentSettleTab === 0
+    ? settleWaybills.recvCOD
+    : settleWaybills.sendPrepaid;
+
+  var typeLabel = currentSettleTab === 0 ? '收到·到付' : '寄出·预付';
+  var typeClass = currentSettleTab === 0 ? 'recv' : 'send';
+  var container = document.getElementById('settleList');
+
+  // 更新底部统计
+  var total = list.reduce(function(s, w) { return s + w.fee + (w.cod || 0); }, 0);
+  document.getElementById('settleBarCount').textContent = list.length;
+  document.getElementById('settleBarAmt').textContent = '¥' + total;
+  var btn = document.getElementById('settleAllBtn');
+  btn.disabled = list.length === 0;
+
+  if (list.length === 0) {
+    container.innerHTML =
+      '<div class="settle-empty">' +
+        '<div class="settle-empty-icon">✅</div>' +
+        '<div class="settle-empty-text">暂无待结算运单</div>' +
+        '<div class="settle-empty-sub">此类型运单已全部结清</div>' +
+      '</div>';
+    return;
+  }
+
+  container.innerHTML = list.map(function(w, i) {
+    return '<div class="settle-card">' +
+      '<div class="settle-card-top">' +
+        '<span class="settle-card-no">' + w.no + '</span>' +
+        '<span class="settle-card-type ' + typeClass + '">' + typeLabel + '</span>' +
+      '</div>' +
+      '<div class="settle-card-route">' +
+        '<span>' + w.from + '</span>' +
+        '<span class="route-arrow">→</span>' +
+        '<span>' + w.to + '</span>' +
+      '</div>' +
+      '<div class="settle-card-meta">' +
+        '<span>' + w.goods + ' × ' + w.qty + '件</span>' +
+        '<span>发货日期：' + w.date + '</span>' +
+      '</div>' +
+      '<div class="settle-card-bottom">' +
+        '<div>' +
+          '<div class="settle-card-fee"><small>¥</small>' + w.fee +
+            (w.cod > 0 ? '<span style="font-size:12px;color:#e8521a;margin-left:8px">+代收¥' + w.cod + '</span>' : '') +
+          '</div>' +
+          (w.cod > 0 ? '<div style="font-size:11px;color:#999;margin-top:2px">合计 ¥' + (w.fee + w.cod) + '（运费+代收款）</div>' : '') +
+        '</div>' +
+        '<button class="settle-btn" onclick="settleSingle(' + currentSettleTab + ',' + i + ')">立即结算</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// 单笔结算
+var _settleConfirmCallback = null;
+
+function settleConfirmCancel() {
+  document.getElementById('settleConfirmMask').style.display = 'none';
+  _settleConfirmCallback = null;
+}
+
+function settleConfirmOk() {
+  document.getElementById('settleConfirmMask').style.display = 'none';
+  if (_settleConfirmCallback) { _settleConfirmCallback(); _settleConfirmCallback = null; }
+}
+
+function showSettleConfirm(title, bodyHtml, onOk) {
+  document.getElementById('settleConfirmTitle').textContent = title;
+  document.getElementById('settleConfirmBody').innerHTML = bodyHtml;
+  document.getElementById('settleConfirmMask').style.display = 'block';
+  _settleConfirmCallback = onOk;
+}
+
+function showSettleSuccess(bodyHtml) {
+  document.getElementById('settleSuccessBody').innerHTML = bodyHtml;
+  document.getElementById('settleSuccessMask').style.display = 'block';
+}
+
+function closeSettleSuccess() {
+  document.getElementById('settleSuccessMask').style.display = 'none';
+}
+
+function settleSingle(tabIdx, idx) {
+  var list = tabIdx === 0 ? settleWaybills.recvCOD : settleWaybills.sendPrepaid;
+  var w = list[idx];
+  if (!w) return;
+  var codAmt = w.cod || 0;
+  var totalAmt = w.fee + codAmt;
+
+  var bodyHtml =
+    '<div style="background:#f8f9fb;border-radius:10px;padding:12px 14px;font-size:13px;line-height:2">' +
+      '<div style="display:flex;justify-content:space-between"><span style="color:#888">运单号</span><span style="font-weight:600">' + w.no + '</span></div>' +
+      '<div style="display:flex;justify-content:space-between"><span style="color:#888">运费</span><span style="color:#e8521a;font-weight:600">¥' + w.fee + '</span></div>' +
+      (codAmt > 0 ? '<div style="display:flex;justify-content:space-between"><span style="color:#888">代收款</span><span style="color:#e8521a;font-weight:600">¥' + codAmt + '</span></div>' : '') +
+      (codAmt > 0 ? '<div style="display:flex;justify-content:space-between;border-top:1px solid #eee;padding-top:6px;margin-top:4px"><span style="color:#333;font-weight:600">合计</span><span style="color:#e8521a;font-weight:700;font-size:15px">¥' + totalAmt + '</span></div>' : '') +
+      '<div style="display:flex;justify-content:space-between"><span style="color:#888">支付方式</span><span>微信支付</span></div>' +
+    '</div>';
+
+  showSettleConfirm('确认结算', bodyHtml, function() {
+    list.splice(idx, 1);
+    var successHtml = '运单号：' + w.no + '<br>已支付运费：<strong style="color:#e8521a">¥' + w.fee + '</strong>';
+    if (codAmt > 0) { successHtml += '<br>代收款：<strong style="color:#e8521a">¥' + codAmt + '</strong><br>合计：<strong style="color:#e8521a">¥' + totalAmt + '</strong>'; }
+    successHtml += '<br><span style="color:#aaa;font-size:12px">感谢您使用亨通专线！</span>';
+    showSettleSuccess(successHtml);
+    renderSettlePage();
+  });
+}
+
+// 全部结算
+function settleAll() {
+  var list = currentSettleTab === 0 ? settleWaybills.recvCOD : settleWaybills.sendPrepaid;
+  if (list.length === 0) return;
+  var total = list.reduce(function(s, w) { return s + w.fee + (w.cod || 0); }, 0);
+  var nos = list.map(function(w) { return w.no; }).join('<br>');
+
+  var bodyHtml =
+    '<div style="font-size:12px;color:#888;margin-bottom:8px">以下 ' + list.length + ' 笔运单：</div>' +
+    '<div style="background:#f8f9fb;border-radius:10px;padding:10px 14px;font-size:13px;color:#333;line-height:1.8;margin-bottom:8px">' + nos + '</div>' +
+    '<div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0"><span style="color:#888">合计金额</span><span style="color:#e8521a;font-weight:700;font-size:16px">¥' + total + '</span></div>' +
+    '<div style="font-size:12px;color:#888;text-align:right">支付方式：微信支付</div>';
+
+  showSettleConfirm('一次性结算 ' + list.length + ' 笔', bodyHtml, function() {
+    var count = list.length;
+    if (currentSettleTab === 0) { settleWaybills.recvCOD = []; } else { settleWaybills.sendPrepaid = []; }
+    showSettleSuccess('共 <strong>' + count + '</strong> 笔运单<br>合计支付 <strong style="color:#e8521a">¥' + total + '</strong><br><span style="color:#aaa;font-size:12px">感谢您使用亨通专线！</span>');
+    renderSettlePage();
+  });
+}
+
+// ===== 跟踪页：未结算运单列表 =====
+var trackWaybills = [
+  { no:'HT001482', from:'费县站', to:'临沂总仓', senderName:'张明', receiverName:'王建国', goods:'茶叶', qty:3, fee:45, date:'2026-05-17 09:20', status:'运输中', type:'send',
+    timeline:[
+      {t:'货物已从费县站发出', time:'2026-05-17 09:20', done:true},
+      {t:'已到达临沂中转站', time:'2026-05-17 11:05', done:true},
+      {t:'司机王大庆正在配送中', time:'2026-05-17 12:30', done:false},
+      {t:'签收完成', time:'待完成', done:false}
+    ]},
+  { no:'HT001359', from:'费县站', to:'平邑站', senderName:'张明', receiverName:'李秀英', goods:'日用品', qty:5, fee:78, date:'2026-05-16 14:10', status:'已发出', type:'send',
+    timeline:[
+      {t:'货物已从费县站发出', time:'2026-05-16 14:10', done:true},
+      {t:'预计到达平邑站', time:'2026-05-16 16:30', done:false},
+      {t:'签收完成', time:'待完成', done:false}
+    ]},
+  { no:'HT001201', from:'费县站', to:'蒙阴站', senderName:'张明', receiverName:'赵志强', goods:'建材', qty:8, fee:130, date:'2026-05-14 08:45', status:'待发车', type:'send',
+    timeline:[
+      {t:'运单已创建，等待发车', time:'2026-05-14 08:45', done:true},
+      {t:'等待调度车辆', time:'待安排', done:false},
+      {t:'运输中', time:'待完成', done:false},
+      {t:'签收完成', time:'待完成', done:false}
+    ]},
+  { no:'HT001430', from:'沂水站', to:'费县站', senderName:'刘大伟', receiverName:'张明', goods:'花生油', qty:2, fee:38, date:'2026-05-18 10:00', status:'运输中', type:'recv',
+    timeline:[
+      {t:'货物已从沂水站发出', time:'2026-05-18 10:00', done:true},
+      {t:'司机李强正在运输中', time:'2026-05-18 11:20', done:false},
+      {t:'预计到达费县站', time:'2026-05-18 13:00', done:false},
+      {t:'签收完成', time:'待完成', done:false}
+    ]},
+  { no:'HT001388', from:'莒南站', to:'费县站', senderName:'陈桂芳', receiverName:'张明', goods:'食品', qty:4, fee:62, date:'2026-05-16 16:30', status:'已到达', type:'recv',
+    timeline:[
+      {t:'货物已从莒南站发出', time:'2026-05-16 16:30', done:true},
+      {t:'已到达费县站', time:'2026-05-16 18:45', done:true},
+      {t:'等待签收', time:'待提货', done:false}
+    ]}
+];
+
+var currentTrackTab = 0; // 0=发出 1=收入
+
+var statusColorMap = {
+  '运输中':'#e8521a','已发出':'#3b82f6','待发车':'#f59e0b','已到达':'#22c55e'
+};
+
+function switchTrackTab(tab) {
+  currentTrackTab = tab;
+  document.getElementById('trackTabRecv').className = 'track-tab' + (tab === 0 ? ' active' : '');
+  document.getElementById('trackTabSend').className = 'track-tab' + (tab === 1 ? ' active' : '');
+  renderTrackList();
+}
+
+function getFilteredTrack() {
+  return trackWaybills.filter(function(w) {
+    return currentTrackTab === 0 ? w.type === 'recv' : w.type === 'send';
+  });
+}
+
+function renderTrackList() {
+  var el = document.getElementById('trackList');
+  var countEl = document.getElementById('trackCount');
+  if (!el) return;
+  var list = getFilteredTrack();
+  var label = currentTrackTab === 0 ? '收入' : '发出';
+  countEl.textContent = label + ' ' + list.length + ' 单';
+  var countValEl = document.getElementById('trackCountVal');
+  var feeValEl = document.getElementById('trackFeeVal');
+  var totalFee = list.reduce(function(sum, w) { return sum + (w.fee || 0); }, 0);
+  if (countValEl) countValEl.textContent = list.length;
+  if (feeValEl) feeValEl.textContent = '¥' + totalFee.toFixed(2);
+  var recvList = trackWaybills.filter(function(w) { return w.type === 'recv'; });
+  var sendList = trackWaybills.filter(function(w) { return w.type === 'send'; });
+  var b0 = document.getElementById('trackBadge0');
+  var b1 = document.getElementById('trackBadge1');
+  if (b0) b0.textContent = recvList.length;
+  if (b1) b1.textContent = sendList.length;
+  if (list.length === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#aaa"><div style="font-size:48px;margin-bottom:12px">📦</div><div>暂无' + label + '运单</div></div>';
+    return;
+  }
+  el.innerHTML = list.map(function(w) {
+    var idx = trackWaybills.indexOf(w);
+    var c = statusColorMap[w.status] || '#e8521a';
+    return '<div style="background:#fff;border-radius:12px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06)">' +
+      '<div style="padding:14px 16px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+          '<span style="font-family:monospace;font-size:14px;font-weight:600;color:#1a1a2e">' + w.no + '</span>' +
+          '<span style="font-size:11px;color:#fff;background:' + c + ';border-radius:10px;padding:2px 10px">' + w.status + '</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">' +
+          '<span style="font-size:13px;color:#333">' + w.from + '</span>' +
+          '<span style="color:#ccc">→</span>' +
+          '<span style="font-size:13px;color:#333">' + w.to + '</span>' +
+          '<span style="margin-left:auto;font-size:11px;color:#aaa">' + w.goods + ' ×' + w.qty + '</span>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<div>' +
+            '<span style="font-size:12px;color:#aaa">运费：</span>' +
+            '<span style="font-size:15px;font-weight:600;color:#e8521a">¥' + w.fee.toFixed(2) + '</span>' +
+          '</div>' +
+          '<button onclick="openTrackDetail(' + idx + ')" style="background:linear-gradient(135deg,#e8521a,#c23d10);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:13px;cursor:pointer;font-weight:500">物流跟踪</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function openTrackDetail(idx) {
+  var w = trackWaybills[idx];
+  if (!w) return;
+  var c = statusColorMap[w.status] || '#e8521a';
+  var html = '<div style="background:#fff;border-radius:12px;margin:12px 12px 12px;overflow:hidden">' +
+    '<div style="background:linear-gradient(135deg,#e8521a,#c23d10);padding:16px 20px;color:#fff">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+        '<span style="font-size:12px;opacity:0.8">运单号</span>' +
+        '<span style="background:rgba(255,255,255,0.2);color:#fff;border-radius:12px;padding:2px 10px;font-size:12px">' + w.status + '</span>' +
+      '</div>' +
+      '<div style="font-family:monospace;font-size:16px;font-weight:600;margin-bottom:10px">' + w.no + '</div>' +
+      '<div style="display:flex;align-items:center;gap:10px">' +
+        '<span style="font-size:14px;font-weight:500">' + w.from + '</span>' +
+        '<span style="flex:1;border-top:1px dashed rgba(255,255,255,0.5)"></span>' +
+        '<span style="font-size:18px">🚚</span>' +
+        '<span style="flex:1;border-top:1px dashed rgba(255,255,255,0.5)"></span>' +
+        '<span style="font-size:14px;font-weight:500">' + w.to + '</span>' +
+      '</div>' +
+    '</div>' +
+    '<div style="padding:16px 20px">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+        '<div><div style="font-size:11px;color:#aaa">货物</div><div style="font-size:13px;font-weight:500">' + w.goods + ' × ' + w.qty + '件</div></div>' +
+        '<div><div style="font-size:11px;color:#aaa">运费</div><div style="font-size:13px;font-weight:500;color:#e8521a">¥' + w.fee.toFixed(2) + '</div></div>' +
+        '<div><div style="font-size:11px;color:#aaa">发货时间</div><div style="font-size:13px">' + w.date + '</div></div>' +
+      '</div>' +
+    '</div>' +
+  '</div>' +
+  '<div style="background:#fff;border-radius:12px;margin:0 12px 12px;padding:16px 20px">' +
+    '<div style="font-size:14px;font-weight:500;margin-bottom:16px;color:#1a1a2e">物流轨迹</div>' +
+    '<div class="track-timeline">' +
+      w.timeline.map(function(step) {
+        return '<div class="tl-item">' +
+          '<div class="tl-dot' + (step.done ? '' : ' pending') + '"></div>' +
+          '<div class="tl-content">' +
+            '<div class="tl-title"' + (step.done ? '' : ' style="color:#aaa"') + '>' + step.t + '</div>' +
+            '<div class="tl-time">' + step.time + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>' +
+  '</div>' +
+  '<div style="height:20px"></div>';
+  document.getElementById('trackDetailContent').innerHTML = html;
+  gotoPage('page-track-detail');
+}
+
+// ===== 初始化 =====
+(function init() {
+  // 拉黑用户拦截：检查 ht_users 中该用户是否被拉黑
+  (function checkBlacklist() {
+    var users = JSON.parse(localStorage.getItem('ht_users') || '[]');
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === currentUser.phone && users[i].blacklisted) {
+        var screen = document.querySelector('.screen');
+        if (screen) {
+          screen.innerHTML =
+            '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:40px;text-align:center">' +
+              '<div style="font-size:64px;margin-bottom:20px">🚫</div>' +
+              '<div style="font-size:18px;font-weight:600;color:#333;margin-bottom:12px">账号已被限制</div>' +
+              '<div style="font-size:14px;color:#888;line-height:1.6">您的账号因违规操作已被管理员限制使用，<br>如有疑问请联系站点管理员处理。</div>' +
+            '</div>';
+        }
+        return;
+      }
+    }
+  })();
+
+  renderHomeGbShowcase();
+  renderGbList();
+  renderWinnerBoard();
+  renderTrackList();
+  syncBottomTabs('page-home'); // 初始化底部 Tab 高亮
+  syncUserBalanceUI();         // 初始化余额/积分显示
+
+  // 签收成功后跳转到"已完成"Tab（Tab 2）
+  if (localStorage.getItem('gb_signoff_flag') === '1') {
+    localStorage.removeItem('gb_signoff_flag');
+    gotoPage('page-gborders');          // 跳到订单页
+    switchGbOrderTab(2);               // 切换到"已完成"（Tab索引2）
+    renderGbOrderList();
+  }
+
+  // 监听后台新建商品同步（跨标签页 localStorage 变化）
+  window.addEventListener('storage', function(e) {
+    if (e.key === GB_PRODUCTS_KEY) {
+      renderHomeGbShowcase();
+      renderGbList();
+      // 如果当前正在看已下架商品的详情页，自动返回列表
+      if (currentGbProduct) {
+        reloadGbProducts();
+        var stillActive = gbProducts.find(function(x) { return x.id === currentGbProduct.id; });
+        if (!stillActive && pageStack[pageStack.length - 1] === 'page-gbdetail') {
+          gotoPage('page-grouplist');
+        }
+      }
+    }
+    // 余额/积分跨标签页同步
+    if (e.key === 'user_wallet') {
+      try {
+        var wallet = JSON.parse(e.newValue || '{}');
+        if (typeof wallet.balance === 'number') currentUser.balance = wallet.balance;
+        if (typeof wallet.points  === 'number') currentUser.points  = wallet.points;
+        syncUserBalanceUI();
+      } catch(e2) {}
+    }
+    // 轮播配置跨标签页同步
+    if (e.key === 'ht_carousel_config') {
+      try {
+        var carCfg = JSON.parse(e.newValue || '{}');
+        if (carCfg.slides) renderCarousel(carCfg);
+      } catch(e3) {}
+    }
+  });
+
+  // Carousel — read from super admin config
+  function getCarouselConfig() {
+    try {
+      var raw = localStorage.getItem('ht_carousel_config');
+      if (raw) {
+        var cfg = JSON.parse(raw);
+        if (cfg && cfg.slides && cfg.slides.length > 0 && cfg.enabled !== false) return cfg;
+      }
+    } catch(e) {}
+    // 默认配置（未连接后台时使用）
+    return {
+      enabled: true,
+      interval: 3,
+      slides: [
+        { title: '🚚 极速专线，当日达', sub: '临沂直达山东各县域，安全快捷', bg1: '#e8521a', bg2: '#c23d10' },
+        { title: '🎰 每日抽奖免运费', sub: '当日付款后参与，中奖自动充值余额', bg1: '#7c3aed', bg2: '#5b21b6' },
+        { title: '🛒 溯源带货 产地直供', sub: '茶叶、特产、日用品，溯源带货品质保障', bg1: '#0f6e56', bg2: '#1d9e75' },
+        { title: '✅ 每日签到送积分', sub: '连续签到每天得 ¥0.5 积分，可抵运费', bg1: '#c23d10', bg2: '#ba7517' }
+      ]
+    };
+  }
+
+  function renderCarousel(cfg) {
+    var track = document.getElementById('carouselTrack');
+    var dotsContainer = document.getElementById('carouselDots');
+    if (!track || !dotsContainer) return;
+    var slides = cfg.slides || [];
+    var html = '';
+    var dotsHtml = '';
+    for (var i = 0; i < slides.length; i++) {
+      var s = slides[i];
+      html += '<div class="carousel-slide" style="background:linear-gradient(135deg,' + (s.bg1||'#e8521a') + ',' + (s.bg2||'#c23d10') + ')">' +
+        '<div class="slide-content">' +
+          '<div class="slide-title">' + (s.title||'') + '</div>' +
+          '<div class="slide-sub">' + (s.sub||'') + '</div>' +
+        '</div>' +
+      '</div>';
+      dotsHtml += '<div class="carousel-dot' + (i === 0 ? ' active' : '') + '"></div>';
+    }
+    track.innerHTML = html;
+    dotsContainer.innerHTML = dotsHtml;
+
+    // Carousel auto-play
+    var idx = 0;
+    var slidesEls = track.querySelectorAll('.carousel-slide');
+    var dotsEls = dotsContainer.querySelectorAll('.carousel-dot');
+    var total = slidesEls.length;
+    if (total === 0) return;
+
+    function go(n) {
+      idx = (n + total) % total;
+      track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+      dotsEls.forEach(function(d, i) { d.classList.toggle('active', i === idx); });
+    }
+    var timer = setInterval(function() { go(idx + 1); }, (cfg.interval || 3) * 1000);
+    var car = document.getElementById('carousel');
+    var startX = 0;
+    if (car) {
+      car.addEventListener('touchstart', function(e) { startX = e.touches[0].clientX; }, {passive:true});
+      car.addEventListener('touchend', function(e) {
+        var dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1));
+      });
+    }
+  }
+
+  var carouselCfg = getCarouselConfig();
+  renderCarousel(carouselCfg);
+})();
+</script>
+
+</body>
+</html>

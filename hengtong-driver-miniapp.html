@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>亨通专线 - 承运司机</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f5f6fa; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px; }
+
+/* Phone frame */
+.phone { width: 375px; height: 780px; background: #fff; border-radius: 40px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.15); display: flex; flex-direction: column; position: relative; border: 8px solid #1a1a2e; }
+.status-bar { background: #16a34a; height: 44px; display: flex; align-items: flex-end; padding: 0 20px 8px; justify-content: space-between; flex-shrink: 0; }
+.status-bar span { color: rgba(255,255,255,0.9); font-size: 12px; }
+
+/* Screen */
+.screen { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; background: #f5f6fa; transition: transform 0.3s ease; }
+.page.hidden { transform: translateX(100%); pointer-events: none; }
+
+/* Header */
+.header { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); padding: 16px 20px 20px; flex-shrink: 0; color: #fff; }
+.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.header-title { font-size: 18px; font-weight: 600; }
+.header-sub { font-size: 12px; color: rgba(255,255,255,0.6); }
+.header-driver { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.driver-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; }
+
+/* Stats */
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; margin-top: -8px; margin-bottom: 12px; }
+.stat-card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.stat-label { font-size: 11px; color: #888; margin-bottom: 6px; }
+.stat-value { font-size: 22px; font-weight: 600; color: #1a1a2e; }
+.stat-change { font-size: 11px; margin-top: 4px; }
+
+/* Menu grid */
+.menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0 12px 12px; }
+.menu-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 4px; cursor: pointer; }
+.menu-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.menu-label { font-size: 11px; color: #555; font-weight: 500; text-align: center; }
+
+/* Section */
+.section-title { padding: 12px 16px 8px; font-size: 15px; font-weight: 500; color: #1a1a2e; display: flex; justify-content: space-between; align-items: center; }
+.section-more { font-size: 12px; color: #aaa; cursor: pointer; }
+
+/* Task card */
+.task-card { background: #fff; border-radius: 12px; padding: 14px; margin: 0 12px 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.task-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.task-route { font-size: 14px; font-weight: 600; color: #1a1a2e; display: flex; align-items: center; gap: 6px; }
+.task-meta { font-size: 11px; color: #888; margin-top: 4px; }
+.task-status { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 10px; }
+.task-status.pending { background: #fffbeb; color: #d97706; }
+.task-status.transit { background: #eff6ff; color: #2563eb; }
+.task-status.arrived { background: #f0fdf4; color: #16a34a; }
+
+/* Waybill item in task */
+.waybill-item { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f8f8; font-size: 13px; }
+.waybill-item:last-child { border-bottom: none; }
+.wb-id { font-family: monospace; color: #2563eb; font-size: 12px; width: 80px; flex-shrink: 0; }
+.wb-info { flex: 1; color: #333; }
+.wb-fee { color: #d97706; font-weight: 500; width: 60px; text-align: right; }
+.wb-pay { width: 40px; text-align: center; }
+.wb-pay-tag { font-size: 10px; padding: 2px 6px; border-radius: 8px; }
+.wb-pay-tag.daofu { background: #fffbeb; color: #d97706; }
+.wb-pay-tag.yufu { background: #eff6ff; color: #2563eb; }
+.wb-pay-tag.yuejie { background: #f5f3ff; color: #7c3aed; }
+
+/* Task summary */
+.task-summary { background: #f8fafc; border-radius: 8px; padding: 10px 12px; margin-top: 10px; display: flex; justify-content: space-around; font-size: 12px; color: #666; }
+.task-summary strong { color: #1a1a2e; font-size: 16px; display: block; margin-top: 2px; }
+
+/* Accept card */
+.accept-card { background: #fff; border-radius: 12px; padding: 14px; margin: 0 12px 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.accept-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.accept-route { font-size: 14px; font-weight: 500; color: #1a1a2e; }
+.accept-id { font-size: 12px; color: #aaa; font-family: monospace; }
+.accept-info { font-size: 12px; color: #888; display: flex; gap: 12px; margin-bottom: 10px; }
+.accept-fee { font-size: 18px; font-weight: 600; color: #d97706; margin-bottom: 10px; }
+.btn-accept { width: 100%; background: #16a34a; color: #fff; border: none; border-radius: 20px; padding: 10px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.btn-accept:active { background: #15803d; }
+
+/* Settle card */
+.settle-card { background: #fff; border-radius: 12px; padding: 14px; margin: 0 12px 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.settle-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.settle-route { font-size: 14px; font-weight: 500; }
+.settle-date { font-size: 12px; color: #888; }
+.settle-meta { font-size: 12px; color: #888; display: flex; gap: 16px; margin-bottom: 8px; }
+.settle-amount { font-size: 18px; font-weight: 600; color: #d97706; }
+.btn-settle { padding: 6px 16px; background: #eff6ff; color: #2563eb; border: none; border-radius: 16px; font-size: 13px; cursor: pointer; }
+.btn-settled { padding: 6px 16px; background: #f0fdf4; color: #16a34a; border: none; border-radius: 16px; font-size: 13px; }
+
+/* Timeline */
+.timeline { padding: 0 12px; }
+.timeline-item { display: flex; gap: 12px; padding-bottom: 20px; position: relative; }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-dot { width: 10px; height: 10px; border-radius: 50%; background: #16a34a; flex-shrink: 0; margin-top: 4px; position: relative; z-index: 1; }
+.timeline-dot.inactive { background: #d1d5db; }
+.timeline-dot.current { background: #2563eb; box-shadow: 0 0 0 4px rgba(37,99,235,0.15); }
+.timeline-line { position: absolute; left: 4px; top: 14px; bottom: 0; width: 2px; background: #e5e7eb; }
+.timeline-item:last-child .timeline-line { display: none; }
+.timeline-content { flex: 1; }
+.timeline-time { font-size: 12px; color: #888; margin-bottom: 2px; }
+.timeline-text { font-size: 13px; color: #333; }
+
+/* Station query */
+.station-card { background: #fff; border-radius: 12px; padding: 14px; margin: 0 12px 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); display: flex; align-items: center; gap: 12px; }
+.station-icon { width: 44px; height: 44px; border-radius: 12px; background: #f0fdf4; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.station-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.station-addr { font-size: 12px; color: #888; }
+.station-phone { font-size: 12px; color: #2563eb; margin-top: 2px; }
+
+/* Back btn & nav bar */
+.back-bar { background: #fff; display: flex; align-items: center; padding: 12px 8px; border-bottom: 1px solid #f0f0f0; flex-shrink: 0; }
+.back-btn { padding: 4px 12px; display: flex; align-items: center; gap: 4px; cursor: pointer; background: transparent; border: none; font-size: 16px; color: #333; }
+.page-subtitle { font-size: 16px; font-weight: 500; flex: 1; text-align: center; padding-right: 44px; }
+
+/* Bottom tab */
+.bottom-tab { display: flex; background: #fff; border-top: 1px solid #f0f0f0; padding: 8px 0; flex-shrink: 0; }
+.tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0; }
+.tab-icon { font-size: 22px; }
+.tab-label { font-size: 10px; color: #aaa; }
+.tab-item.active .tab-label { color: #16a34a; font-weight: 500; }
+
+/* Scroll */
+.scroll-content { flex: 1; overflow-y: auto; }
+
+/* Badge */
+.badge { background: #e8521a; color: #fff; font-size: 10px; border-radius: 10px; padding: 1px 6px; }
+
+/* Filter tabs */
+.filter-tabs { display: flex; gap: 8px; padding: 0 12px 10px; }
+.filter-tab { padding: 6px 14px; border-radius: 16px; font-size: 13px; background: #fff; color: #666; cursor: pointer; border: 1px solid #e2e8f0; }
+.filter-tab.active { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+/* Map placeholder */
+.map-box { background: linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%); border-radius: 12px; margin: 0 12px 12px; height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #16a34a; font-size: 13px; gap: 6px; }
+
+/* Profile */
+.profile-header { background: linear-gradient(135deg, #16a34a, #15803d); padding: 24px 20px 32px; color: #fff; }
+.profile-avatar { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 10px; }
+.profile-name { font-size: 18px; font-weight: 600; }
+.profile-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+.profile-menu { margin-top: -12px; padding: 0 12px; }
+.profile-menu-item { background: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid #f8f8f8; }
+.profile-menu-item:first-child { border-radius: 12px 12px 0 0; }
+.profile-menu-item:last-child { border-radius: 0 0 12px 12px; border-bottom: none; }
+.profile-menu-item .arrow { color: #ccc; margin-left: auto; }
+
+/* Notice */
+.notice-bar { background: #fffbeb; border-left: 3px solid #d97706; border-radius: 4px; padding: 10px 14px; margin: 0 12px 12px; font-size: 13px; color: #92400e; }
+
+/* Empty */
+.empty-state { text-align: center; padding: 50px 20px; color: #aaa; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="status-bar">
+    <span>20:16</span>
+    <span>亨通专线 · 司机端</span>
+    <span>📶 🔋</span>
+  </div>
+
+  <div class="screen">
+
+    <!-- ===== HOME (司机首页) ===== -->
+    <div class="page" id="drv-page-home">
+      <div class="header">
+        <div class="header-top">
+          <div>
+            <div class="header-title">司机工作台</div>
+            <div class="header-sub">亨通专线 · 承运司机</div>
+          </div>
+          <div class="header-driver"><div class="driver-dot"></div>在线</div>
+        </div>
+      </div>
+
+      <div class="scroll-content">
+        <!-- 总站通知 -->
+        <div class="section-title" style="padding-top:14px;display:flex;justify-content:space-between;align-items:center">
+          <span>📢 总站通知</span>
+          <span id="drvHqNoticesMore" style="font-size:12px;color:#16a34a;cursor:pointer;display:none" onclick="toggleDrvHqNotices(true)">显示更多 ›</span>
+        </div>
+        <div style="padding:0 12px;margin-bottom:4px" id="drvHqNotices">
+          <!-- JS渲染 -->
+        </div>
+
+        <!-- 待办提醒 -->
+        <div class="section-title" style="padding-top:14px;display:flex;justify-content:space-between;align-items:center">
+          <span>待办提醒</span>
+          <span id="drvTodoMore" style="font-size:12px;color:#16a34a;cursor:pointer;display:none" onclick="toggleDrvTodoReminders(true)">显示更多 ›</span>
+        </div>
+        <div style="padding:0 12px;margin-bottom:4px" id="drvTodoReminders">
+          <!-- JS渲染 -->
+        </div>
+
+        <!-- Quick actions -->
+        <div class="section-title">快捷操作</div>
+        <div class="menu-grid">
+          <div class="menu-item" onclick="gotoDrvPage('drv-page-orders')">
+            <div class="menu-icon" style="background:#eff6ff">📋</div>
+            <div class="menu-label">随车运单</div>
+          </div>
+          <div class="menu-item" onclick="gotoDrvPage('drv-page-accept')">
+            <div class="menu-icon" style="background:#f0fdf4">✅</div>
+            <div class="menu-label">接单操作</div>
+          </div>
+          <div class="menu-item" onclick="gotoDrvPage('drv-page-settle')">
+            <div class="menu-icon" style="background:#fffbeb">💵</div>
+            <div class="menu-label">承运结算</div>
+          </div>
+          <div class="menu-item" onclick="gotoDrvPage('drv-page-track')">
+            <div class="menu-icon" style="background:#f5f3ff">📍</div>
+            <div class="menu-label">运输轨迹</div>
+          </div>
+        </div>
+
+        <div style="height:80px"></div>
+      </div>
+
+      <div class="bottom-tab">
+        <div class="tab-item active" onclick="gotoDrvPage('drv-page-home')">
+          <span class="tab-icon">🏠</span>
+          <span class="tab-label">首页</span>
+        </div>
+        <div class="tab-item" onclick="drvScanCode()">
+          <span class="tab-icon">📷</span>
+          <span class="tab-label">扫码</span>
+        </div>
+        <div class="tab-item" onclick="gotoDrvPage('drv-page-profile')">
+          <span class="tab-icon">👤</span>
+          <span class="tab-label">我的</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ORDERS (随车运单) ===== -->
+    <div class="page hidden" id="drv-page-orders">
+      <div class="back-bar">
+        <button class="back-btn" onclick="goDrvBack()">‹ 返回</button>
+        <span class="page-subtitle">随车运单</span>
+      </div>
+      <div class="scroll-content">
+        <div class="filter-tabs" id="orderFilterTabs">
+          <div class="filter-tab active" onclick="filterDrvOrders('all')">全部</div>
+          <div class="filter-tab" onclick="filterDrvOrders('待发车')">待发车</div>
+          <div class="filter-tab" onclick="filterDrvOrders('已出发')">已出发</div>
+          <div class="filter-tab" onclick="filterDrvOrders('已到达')">已到达</div>
+        </div>
+        <div id="drvOrderList">
+          <!-- JS渲染 -->
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== ACCEPT (接单操作) ===== -->
+    <div class="page hidden" id="drv-page-accept">
+      <div class="back-bar">
+        <button class="back-btn" onclick="goDrvBack()">‹ 返回</button>
+        <span class="page-subtitle">接单操作</span>
+      </div>
+      <div class="scroll-content">
+        <div class="notice-bar">以下任务可接单，接单后请在规定时间内到达指定站点装货。</div>
+        <div id="acceptList">
+          <!-- JS渲染 -->
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== SETTLE (承运结算) ===== -->
+    <div class="page hidden" id="drv-page-settle">
+      <div class="back-bar">
+        <button class="back-btn" onclick="goDrvBack()">‹ 返回</button>
+        <span class="page-subtitle">承运结算</span>
+      </div>
+      <div class="scroll-content">
+        <div style="padding:12px">
+          <div class="stat-row" style="margin-top:0">
+            <div class="stat-card">
+              <div class="stat-label">待结算承运费</div>
+              <div class="stat-value" style="color:#d97706">¥2,800</div>
+              <div class="stat-change" style="color:#888">3次运输</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">本月已结算</div>
+              <div class="stat-value" style="color:#16a34a">¥8,400</div>
+              <div class="stat-change" style="color:#16a34a">↑ 完成42单</div>
+            </div>
+          </div>
+        </div>
+        <div class="section-title">结算记录</div>
+        <div id="settleList">
+          <!-- JS渲染 -->
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== TRACK (运输轨迹) ===== -->
+    <div class="page hidden" id="drv-page-track">
+      <div class="back-bar">
+        <button class="back-btn" onclick="goDrvBack()">‹ 返回</button>
+        <span class="page-subtitle">运输轨迹</span>
+      </div>
+      <div class="scroll-content">
+        <div class="map-box">
+          <span style="font-size:36px">🗺️</span>
+          <span style="font-weight:500">实时位置追踪</span>
+          <span style="font-size:12px;color:#15803d">实际部署时集成地图SDK</span>
+        </div>
+
+        <div style="padding:0 12px">
+          <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:12px">
+            <div style="font-size:15px;font-weight:600;margin-bottom:10px">当前任务</div>
+            <div style="font-size:14px;font-weight:500;color:#1a1a2e;margin-bottom:6px">临沂 → 费县站</div>
+            <div style="font-size:12px;color:#888;margin-bottom:4px">出发时间：2026-05-06 08:30</div>
+            <div style="font-size:12px;color:#888;margin-bottom:4px">预计到达：2026-05-06 10:30</div>
+            <div style="font-size:12px;color:#888">随车货物：18票</div>
+          </div>
+        </div>
+
+        <div class="section-title">运输进度</div>
+        <div class="timeline" id="trackTimeline">
+          <!-- JS渲染 -->
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== STATIONS (站点查询) ===== -->
+    <div class="page hidden" id="drv-page-stations">
+      <div class="back-bar">
+        <button class="back-btn" onclick="goDrvBack()">‹ 返回</button>
+        <span class="page-subtitle">站点查询</span>
+      </div>
+      <div style="padding:10px 12px">
+        <input style="width:100%;padding:10px 14px;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;outline:none" placeholder="搜索站点名称" id="stationSearch" oninput="filterStations()">
+      </div>
+      <div class="scroll-content">
+        <div id="stationList">
+          <!-- JS渲染 -->
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ===== PROFILE (我的) ===== -->
+    <div class="page hidden" id="drv-page-profile">
+      <div class="back-bar">
+        <button class="back-btn" onclick="goDrvBack()">‹ 返回</button>
+        <span class="page-subtitle">我的</span>
+      </div>
+      <div class="scroll-content">
+        <div class="profile-header">
+          <div class="profile-avatar">王</div>
+          <div class="profile-name" id="drvProfileName">王大勇</div>
+          <div class="profile-sub" id="drvProfileInfo">费县站 · 承运司机 · 鲁Q12345</div>
+        </div>
+        <div class="profile-menu">
+          <div style="border-radius:12px;overflow:hidden">
+            <div class="profile-menu-item" onclick="showDrvRegInfo()">
+              <span style="font-size:18px">📝</span>
+              <span style="flex:1">注册信息</span>
+              <span class="arrow">›</span>
+            </div>
+            <div class="profile-menu-item" onclick="callAdmin()">
+              <span style="font-size:18px">📞</span>
+              <span style="flex:1">联系站点管理员</span>
+              <span class="arrow">›</span>
+            </div>
+            <div class="profile-menu-item" onclick="drvLogout()">
+              <span style="font-size:18px">🚪</span>
+              <span style="flex:1;color:#e8521a">退出登录</span>
+              <span class="arrow">›</span>
+            </div>
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ===== 司机注册信息 =====
+var currentDriver = {
+  name: '王大勇',
+  phone: '13800111111',
+  idCard: '371325199001****',
+  carNo: '鲁Q12345',
+  carType: '4.2米厢式货车',
+  station: '费县站',
+  role: 'driver',
+  regDate: '2025-03-15',
+  status: '正常',
+  bankName: '中国农业银行',
+  bankNo: '622848****5678'
+};
+
+// ===== 随车运单任务数据（与后台 localStorage ht_dispatched 同步） =====
+var driverTasks = [
+  {
+    id: 'WB00012',
+    station: '费县站',
+    status: '待发车',
+    time: '2026-05-10 08:30',
+    orders: [
+      { id: 'HT000151', receiver: '张明', phone: '137****1234', goods: '家具×3件', qty: 3, freight: 120, pay: '到付' },
+      { id: 'HT000149', receiver: '李芳', phone: '139****9012', goods: '服装×2件', qty: 2, freight: 65, pay: '预付' },
+      { id: 'HT000146', receiver: '赵亮', phone: '136****3456', goods: '五金×4件', qty: 4, freight: 88, pay: '月结' },
+    ]
+  },
+  {
+    id: 'WB00011',
+    station: '平邑站',
+    status: '已出发',
+    time: '2026-05-10 07:00',
+    orders: [
+      { id: 'HT000148', receiver: '王强', phone: '138****5678', goods: '建材×5件', qty: 5, freight: 85, pay: '预付' },
+      { id: 'HT000145', receiver: '刘娜', phone: '135****7890', goods: '食品×8件', qty: 8, freight: 96, pay: '到付' },
+      { id: 'HT000142', receiver: '陈刚', phone: '133****4567', goods: '电器×1件', qty: 1, freight: 150, pay: '到付' },
+      { id: 'HT000140', receiver: '周丽', phone: '131****8901', goods: '日用品×3件', qty: 3, freight: 45, pay: '月结' },
+      { id: 'HT000138', receiver: '吴鹏', phone: '132****2345', goods: '茶叶×2件', qty: 2, freight: 68, pay: '预付' },
+    ]
+  },
+  {
+    id: 'WB00010',
+    station: '蒙阴站',
+    status: '已到达',
+    time: '2026-05-09 08:00',
+    orders: [
+      { id: 'HT000132', receiver: '孙伟', phone: '134****6789', goods: '食品×2件', qty: 2, freight: 95, pay: '月结' },
+      { id: 'HT000130', receiver: '杨静', phone: '130****0123', goods: '化妆品×4件', qty: 4, freight: 120, pay: '到付' },
+    ]
+  }
+];
+
+// ===== 可接单数据 =====
+var availableTasks = [
+  { id: 'TASK001', route: '临沂 → 莒南站', time: '明日 08:30', num: 15, fee: 450 },
+  { id: 'TASK002', route: '临沂 → 郯城站', time: '明日 09:00', num: 10, fee: 320 },
+  { id: 'TASK003', route: '临沂 → 沂水站', time: '明日 10:00', num: 8, fee: 280 },
+];
+
+// ===== 结算数据 =====
+var settleRecords = [
+  { date: '2026-05-06', route: '临沂 → 费县站', num: 18, fee: 1200, status: '待结算' },
+  { date: '2026-05-04', route: '临沂 → 费县站', num: 15, fee: 980, status: '待结算' },
+  { date: '2026-05-02', route: '临沂 → 平邑站', num: 12, fee: 620, status: '待结算' },
+  { date: '2026-04-30', route: '临沂 → 费县站', num: 20, fee: 1400, status: '已结算' },
+  { date: '2026-04-28', route: '临沂 → 蒙阴站', num: 16, fee: 860, status: '已结算' },
+  { date: '2026-04-25', route: '临沂 → 沂水站', num: 14, fee: 780, status: '已结算' },
+];
+
+// ===== 站点数据 =====
+var stations = [
+  { name: '费县站', addr: '临沂市费县县城物流园区A3', phone: '0539-5012345', contact: '李明' },
+  { name: '平邑站', addr: '临沂市平邑县莲花山路88号', phone: '0539-4212345', contact: '张伟' },
+  { name: '蒙阴站', addr: '临沂市蒙阴县新城路156号', phone: '0539-4823456', contact: '王磊' },
+  { name: '沂水站', addr: '临沂市沂水县正阳路66号', phone: '0539-2256789', contact: '刘芳' },
+  { name: '莒南站', addr: '临沂市莒南县人民路128号', phone: '0539-7312345', contact: '陈刚' },
+  { name: '郯城站', addr: '临沂市郯城县郯东路200号', phone: '0539-6223456', contact: '赵敏' },
+  { name: '兰陵站', addr: '临沂市兰陵县顺和路58号', phone: '0539-5523456', contact: '孙伟' },
+  { name: '临沭站', addr: '临沂市临沭县苍山北路36号', phone: '0539-6123456', contact: '杨静' },
+  { name: '沂南站', addr: '临沂市沂南县历山路99号', phone: '0539-3223456', contact: '周强' },
+];
+
+// ===== 轨迹数据 =====
+var trackPoints = [
+  { time: '08:30', text: '临沂发货中心出发', detail: '2026-05-06 08:30', active: true },
+  { time: '09:15', text: '途经104国道，正常行驶', detail: '2026-05-06 09:15', active: true },
+  { time: '运输中', text: '预计10:30到达费县站', detail: '实时更新中', current: true },
+  { time: '10:30', text: '到达费县站', detail: '预计', active: false },
+];
+
+// ===== 总站通知（超级管理员下发） =====
+var drvHqNotices = [
+  { id: 1, title: '端午节运费调整通知', content: '各站点承运司机注意：端午节（5月31日-6月2日）期间，所有线路运费结算标准上浮10%，月结司机按调整后标准结算。请各位司机知悉。', time: '2026-05-11 15:30', type: '重要', top: true },
+  { id: 2, title: '车辆安全检查提醒', content: '请所有承运司机于5月20日前完成车辆安全检查，重点检查刹车、轮胎、灯光。安全记录将作为月度结算参考依据。', time: '2026-05-10 09:00', type: '重要', top: false },
+  { id: 3, title: '新增蒙山站点路线通知', content: '自6月1日起新增蒙山站点，路线覆盖蒙山旅游区。请相关司机提前熟悉路线，导航已更新。', time: '2026-05-09 10:15', type: '公告', top: false },
+  { id: 4, title: '系统维护公告', content: '5月18日凌晨2:00-4:00进行系统升级维护，届时司机端小程序将暂时无法使用。请提前做好运单安排。', time: '2026-05-08 16:00', type: '普通', top: false },
+];
+
+// ===== 导航 =====
+var drvPageStack = ['drv-page-home'];
+
+function gotoDrvPage(pageId) {
+  var current = drvPageStack[drvPageStack.length - 1];
+  if (current === pageId) return;
+  document.getElementById(current).classList.add('hidden');
+  document.getElementById(pageId).classList.remove('hidden');
+  drvPageStack.push(pageId);
+  updateDrvTabActive(pageId);
+  renderDrvPageData(pageId);
+}
+
+function goDrvBack() {
+  if (drvPageStack.length <= 1) return;
+  var current = drvPageStack.pop();
+  document.getElementById(current).classList.add('hidden');
+  var prev = drvPageStack[drvPageStack.length - 1];
+  document.getElementById(prev).classList.remove('hidden');
+  updateDrvTabActive(prev);
+}
+
+function updateDrvTabActive(pageId) {
+  document.querySelectorAll('.bottom-tab .tab-item').forEach(function(tab) {
+    tab.classList.remove('active');
+    var onclick = tab.getAttribute('onclick') || '';
+    if (onclick.indexOf(pageId) !== -1) tab.classList.add('active');
+  });
+}
+
+// ===== 渲染 =====
+function renderDrvPageData(pageId) {
+  switch(pageId) {
+    case 'drv-page-home':
+      renderDrvHqNotices();
+      renderDrvTodoReminders();
+      break;
+    case 'drv-page-orders': renderDrvOrders('all'); break;
+    case 'drv-page-accept': renderAcceptList(); break;
+    case 'drv-page-settle': renderSettleList(); break;
+    case 'drv-page-track': renderTrackTimeline(); break;
+    case 'drv-page-stations': renderStationList(); break;
+  }
+}
+
+// ===== 首页总站通知 =====
+function renderDrvHqNotices() {
+  var el = document.getElementById('drvHqNotices');
+  var moreBtn = document.getElementById('drvHqNoticesMore');
+  if (!drvHqNotices || drvHqNotices.length === 0) {
+    el.innerHTML = '<div class="empty-state" style="padding:24px 20px;color:#aaa;font-size:13px;text-align:center">暂无通知 📪</div>';
+    moreBtn.style.display = 'none';
+    return;
+  }
+  var maxShow = 1;
+  var showAll = el.getAttribute('data-show-all') === 'true';
+  var list = showAll ? drvHqNotices : drvHqNotices.slice(0, maxShow);
+  var html = '';
+  list.forEach(function(n) {
+    var typeTextColor = n.type === '重要' ? '#dc2626' : n.type === '公告' ? '#2563eb' : '#888';
+    var typeBg = n.type === '重要' ? '#fef2f2' : n.type === '公告' ? '#eff6ff' : '#f5f5f5';
+    html += '<div onclick="showDrvNoticeDetail(' + n.id + ')" style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.04);cursor:pointer;position:relative">' +
+      (n.top ? '<div style="position:absolute;top:0;left:12px;background:#e8521a;color:#fff;font-size:9px;padding:1px 6px;border-radius:0 0 6px 6px;font-weight:500">置顶</div>' : '') +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;padding-top:' + (n.top ? '10px' : '0') + '">' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-size:14px;font-weight:500;color:#1a1a2e;display:flex;align-items:center;gap:6px">' +
+            '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;max-width:200px">' + n.title + '</span>' +
+            '<span style="font-size:10px;color:' + typeTextColor + ';background:' + typeBg + ';padding:1px 6px;border-radius:8px;flex-shrink:0">' + n.type + '</span>' +
+          '</div>' +
+          '<div style="font-size:12px;color:#aaa;margin-top:4px">' + n.time + '</div>' +
+        '</div>' +
+        '<span style="color:#ccc;font-size:18px;flex-shrink:0;margin-left:8px;margin-top:2px">›</span>' +
+      '</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+  // 右上角显示更多按钮
+  if (showAll) {
+    moreBtn.style.display = 'inline';
+    moreBtn.textContent = '收起 ‹';
+    moreBtn.setAttribute('onclick', "toggleDrvHqNotices(false)");
+  } else if (drvHqNotices.length > maxShow) {
+    moreBtn.style.display = 'inline';
+    moreBtn.textContent = '显示更多 ›';
+    moreBtn.setAttribute('onclick', "toggleDrvHqNotices(true)");
+  } else {
+    moreBtn.style.display = 'none';
+  }
+}
+
+function toggleDrvHqNotices(showAll) {
+  var el = document.getElementById('drvHqNotices');
+  el.setAttribute('data-show-all', showAll ? 'true' : 'false');
+  renderDrvHqNotices();
+}
+
+function showDrvNoticeDetail(id) {
+  var notice = null;
+  for (var i = 0; i < drvHqNotices.length; i++) {
+    if (drvHqNotices[i].id === id) { notice = drvHqNotices[i]; break; }
+  }
+  if (!notice) return;
+  alert(
+    '【' + notice.type + '】' + notice.title + '\n\n' +
+    notice.content + '\n\n' +
+    '发布时间：' + notice.time + '\n来源：超级管理员（临沂总部）'
+  );
+}
+
+// ===== 首页待办提醒 =====
+function renderDrvTodoReminders() {
+  var el = document.getElementById('drvTodoReminders');
+  var moreBtn = document.getElementById('drvTodoMore');
+
+  // 待发车任务数
+  var pendingTasks = driverTasks.filter(function(t) { return t.status === '待发车'; });
+  // 待结算运费
+  var settleFee = 2800; // 模拟数据
+  var settleCount = 3;
+
+  var todos = [];
+  // 待发车提醒
+  if (pendingTasks.length > 0) {
+    todos.push({
+      icon: '🚛',
+      color: '#fffbeb',
+      title: '待发车',
+      desc: '有 ' + pendingTasks.length + ' 个任务待发车，请及时处理',
+      urgent: true,
+      action: "gotoDrvPage('drv-page-orders')"
+    });
+  }
+  // 待结运费提醒
+  todos.push({
+    icon: '💰',
+    color: '#eff6ff',
+    title: '待结运费',
+    desc: '有 ' + settleCount + ' 笔运费待结算，合计 ¥' + settleFee.toLocaleString(),
+    urgent: false,
+    action: "gotoDrvPage('drv-page-settle')"
+  });
+  // 接单提醒
+  todos.push({
+    icon: '✅',
+    color: '#f0fdf4',
+    title: '待接订单',
+    desc: '有 2 个新任务待接单',
+    urgent: false,
+    action: "gotoDrvPage('drv-page-accept')"
+  });
+
+  if (todos.length === 0) {
+    el.innerHTML = '<div class="empty-state" style="padding:24px 20px;color:#aaa;font-size:13px;text-align:center">暂无待办事项 ✅</div>';
+    moreBtn.style.display = 'none';
+    return;
+  }
+
+  var maxShow = 1;
+  var showAll = el.getAttribute('data-show-all') === 'true';
+  var list = showAll ? todos : todos.slice(0, maxShow);
+  var html = '';
+  list.forEach(function(t) {
+    html += '<div onclick="' + t.action + '" style="background:#fff;border-radius:12px;padding:14px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 4px rgba(0,0,0,0.04);cursor:pointer">' +
+      '<div style="width:44px;height:44px;border-radius:12px;background:' + t.color + ';display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">' + t.icon + '</div>' +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="font-size:14px;font-weight:500;color:#1a1a2e">' + t.title + (t.urgent ? ' <span style="background:#fef2f2;color:#dc2626;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px">待处理</span>' : '') + '</div>' +
+        '<div style="font-size:12px;color:#888;margin-top:2px">' + t.desc + '</div>' +
+      '</div>' +
+      '<span style="color:#ccc;font-size:18px">›</span>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+  // 右上角显示更多按钮
+  if (showAll) {
+    moreBtn.style.display = 'inline';
+    moreBtn.textContent = '收起 ‹';
+    moreBtn.setAttribute('onclick', "toggleDrvTodoReminders(false)");
+  } else if (todos.length > maxShow) {
+    moreBtn.style.display = 'inline';
+    moreBtn.textContent = '显示更多 ›';
+    moreBtn.setAttribute('onclick', "toggleDrvTodoReminders(true)");
+  } else {
+    moreBtn.style.display = 'none';
+  }
+}
+
+function toggleDrvTodoReminders(showAll) {
+  var el = document.getElementById('drvTodoReminders');
+  el.setAttribute('data-show-all', showAll ? 'true' : 'false');
+  renderDrvTodoReminders();
+}
+
+// ===== 扫码功能 =====
+function drvScanCode() {
+  var html = '<div style="position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center" id="drvScanOverlay">' +
+    '<div style="position:absolute;top:60px;color:#fff;font-size:16px;font-weight:500">扫一扫</div>' +
+    '<div style="position:absolute;top:100px;color:rgba(255,255,255,0.5);font-size:12px">将条形码/二维码放入框内，即可自动扫描</div>' +
+    '<div style="width:220px;height:220px;border:2px solid rgba(255,255,255,0.6);border-radius:12px;position:relative;margin-top:60px">' +
+      '<div style="position:absolute;top:-2px;left:-2px;width:30px;height:30px;border-top:3px solid #16a34a;border-left:3px solid #16a34a;border-radius:4px 0 0 0"></div>' +
+      '<div style="position:absolute;top:-2px;right:-2px;width:30px;height:30px;border-top:3px solid #16a34a;border-right:3px solid #16a34a;border-radius:0 4px 0 0"></div>' +
+      '<div style="position:absolute;bottom:-2px;left:-2px;width:30px;height:30px;border-bottom:3px solid #16a34a;border-left:3px solid #16a34a;border-radius:0 0 0 4px"></div>' +
+      '<div style="position:absolute;bottom:-2px;right:-2px;width:30px;height:30px;border-bottom:3px solid #16a34a;border-right:3px solid #16a34a;border-radius:0 0 4px 0"></div>' +
+      '<div style="position:absolute;top:50%;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#16a34a,transparent);animation:scanLine 2s ease-in-out infinite"></div>' +
+    '</div>' +
+    '<div style="margin-top:30px;display:flex;gap:24px">' +
+      '<div onclick="drvSimulateScanResult()" style="color:#fff;font-size:13px;padding:10px 24px;background:rgba(22,163,74,0.3);border-radius:20px;cursor:pointer">模拟扫码</div>' +
+      '<div onclick="document.getElementById(\'drvScanOverlay\').remove()" style="color:rgba(255,255,255,0.7);font-size:13px;padding:10px 24px;background:rgba(255,255,255,0.1);border-radius:20px;cursor:pointer">取消</div>' +
+    '</div>' +
+    '<style>@keyframes scanLine{0%,100%{top:10%}50%{top:90%}}</style>' +
+  '</div>';
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function drvSimulateScanResult() {
+  var overlay = document.getElementById('drvScanOverlay');
+  if (!overlay) return;
+  // 模拟扫描到一个运单号
+  var resultHtml = '<div style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1001;display:flex;align-items:center;justify-content:center" onclick="this.remove()">' +
+    '<div style="width:300px;background:#fff;border-radius:16px;overflow:hidden" onclick="event.stopPropagation()">' +
+      '<div style="background:#16a34a;padding:16px;text-align:center;color:#fff">' +
+        '<div style="font-size:36px;margin-bottom:6px">✅</div>' +
+        '<div style="font-size:15px;font-weight:500">扫描成功</div>' +
+      '</div>' +
+      '<div style="padding:20px;font-size:13px;line-height:2">' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">运单号</span><span style="color:#2563eb;font-weight:500">HT000151</span></div>' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">收货人</span><span>张明</span></div>' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">目的地</span><span>费县站</span></div>' +
+        '<div style="display:flex;justify-content:space-between;padding:4px 0"><span style="color:#888">状态</span><span style="color:#16a34a;font-weight:500">已装车</span></div>' +
+      '</div>' +
+      '<div style="padding:12px 20px 16px;text-align:center;display:flex;gap:10px">' +
+        '<div onclick="this.closest(\'div[style*=fixed]\').remove();overlay.remove()" style="flex:1;background:#f5f5f5;color:#666;padding:10px;border-radius:20px;font-size:14px;cursor:pointer">关闭</div>' +
+        '<div onclick="this.closest(\'div[style*=fixed]\').remove();overlay.remove();gotoDrvPage(\'drv-page-orders\')" style="flex:1;background:#16a34a;color:#fff;padding:10px;border-radius:20px;font-size:14px;cursor:pointer">查看运单</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+  document.body.insertAdjacentHTML('beforeend', resultHtml);
+}
+
+// ----- 随车运单 -----
+function renderDrvOrders(filter) {
+  var el = document.getElementById('drvOrderList');
+  // 更新filter tab
+  document.querySelectorAll('#orderFilterTabs .filter-tab').forEach(function(tab) {
+    tab.classList.remove('active');
+    if ((filter === 'all' && tab.textContent === '全部') || tab.textContent === filter) {
+      tab.classList.add('active');
+    }
+  });
+
+  var list = filter === 'all' ? driverTasks : driverTasks.filter(function(t) { return t.status === filter; });
+  if (list.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div style="font-size:36px;margin-bottom:8px">📦</div>暂无运单</div>';
+    return;
+  }
+  var html = '';
+  list.forEach(function(t) {
+    var sc = t.status === '待发车' ? 'pending' : t.status === '已出发' ? 'transit' : 'arrived';
+    var qty = 0, fee = 0;
+    t.orders.forEach(function(o) { qty += o.qty; fee += o.freight; });
+    html += '<div class="task-card">' +
+      '<div class="task-header">' +
+        '<div>' +
+          '<div class="task-route">📋 ' + t.id + '</div>' +
+          '<div class="task-meta">临沂 → ' + t.station + ' · 发车 ' + (t.time ? t.time.split(' ')[1] : '待定') + '</div>' +
+        '</div>' +
+        '<span class="task-status ' + sc + '">' + t.status + '</span>' +
+      '</div>';
+
+    t.orders.forEach(function(o) {
+      var payClass = o.pay === '到付' ? 'daofu' : o.pay === '预付' ? 'yufu' : 'yuejie';
+      html += '<div class="waybill-item">' +
+        '<span class="wb-id">' + o.id + '</span>' +
+        '<span class="wb-info">' + o.receiver + ' · ' + o.goods + '</span>' +
+        '<span class="wb-fee">¥' + o.freight + '</span>' +
+        '<span class="wb-pay"><span class="wb-pay-tag ' + payClass + '">' + o.pay + '</span></span>' +
+      '</div>';
+    });
+
+    html += '<div class="task-summary">' +
+      '<div>运单<strong>' + t.orders.length + '</strong></div>' +
+      '<div>件数<strong>' + qty + '</strong></div>' +
+      '<div>运费<strong>¥' + fee + '</strong></div>' +
+    '</div></div>';
+  });
+  el.innerHTML = html;
+}
+
+function filterDrvOrders(status) {
+  renderDrvOrders(status);
+}
+
+// ----- 接单操作 -----
+function renderAcceptList() {
+  var el = document.getElementById('acceptList');
+  if (availableTasks.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div style="font-size:36px;margin-bottom:8px">✅</div>暂无可接单任务</div>';
+    return;
+  }
+  var html = '';
+  availableTasks.forEach(function(t) {
+    html += '<div class="accept-card">' +
+      '<div class="accept-header">' +
+        '<div class="accept-route">' + t.route + '</div>' +
+        '<div class="accept-id">' + t.id + '</div>' +
+      '</div>' +
+      '<div class="accept-info">' +
+        '<span>📅 ' + t.time + '</span>' +
+        '<span>📦 ' + t.num + '票</span>' +
+      '</div>' +
+      '<div class="accept-fee">预计承运费 ¥' + t.fee + '</div>' +
+      '<button class="btn-accept" onclick="acceptTask(\'' + t.id + '\')">确认接单</button>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function acceptTask(taskId) {
+  if (!confirm('确认接单？\n任务编号：' + taskId)) return;
+  var idx = -1;
+  for (var i = 0; i < availableTasks.length; i++) {
+    if (availableTasks[i].id === taskId) { idx = i; break; }
+  }
+  if (idx === -1) return;
+  var task = availableTasks.splice(idx, 1)[0];
+  // 将接单任务加入 driverTasks
+  var dest = task.route.split(' → ')[1].replace('站', '') + '站';
+  driverTasks.unshift({
+    id: 'WB' + String(parseInt(driverTasks[0].id.replace('WB','')) + 1).padStart(5, '0'),
+    station: dest,
+    status: '待发车',
+    time: '待定',
+    orders: []
+  });
+  alert('接单成功！\n' + task.route + '\n预计承运费：¥' + task.fee);
+  renderAcceptList();
+}
+
+// ----- 承运结算 -----
+function renderSettleList() {
+  var el = document.getElementById('settleList');
+  var html = '';
+  settleRecords.forEach(function(r) {
+    var isPending = r.status === '待结算';
+    html += '<div class="settle-card">' +
+      '<div class="settle-header">' +
+        '<div class="settle-route">' + r.route + '</div>' +
+        '<div class="settle-date">' + r.date + '</div>' +
+      '</div>' +
+      '<div class="settle-meta">' +
+        '<span>运单：' + r.num + '票</span>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<div class="settle-amount">¥' + r.fee.toLocaleString() + '</div>' +
+        (isPending
+          ? '<button class="btn-settle" onclick="applySettle(\'' + r.date + '\')">申请结算</button>'
+          : '<span class="btn-settled">已结算 ✓</span>') +
+      '</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function applySettle(date) {
+  if (!confirm('申请结算\n日期：' + date)) return;
+  for (var i = 0; i < settleRecords.length; i++) {
+    if (settleRecords[i].date === date) {
+      settleRecords[i].status = '已结算';
+      break;
+    }
+  }
+  alert('结算申请已提交，请等待管理员审核。');
+  renderSettleList();
+}
+
+// ----- 运输轨迹 -----
+function renderTrackTimeline() {
+  var el = document.getElementById('trackTimeline');
+  var html = '';
+  trackPoints.forEach(function(p) {
+    var dotClass = p.current ? 'current' : (p.active ? '' : 'inactive');
+    html += '<div class="timeline-item">' +
+      '<div class="timeline-dot ' + dotClass + '"><div class="timeline-line"></div></div>' +
+      '<div class="timeline-content">' +
+        '<div class="timeline-time">' + p.detail + '</div>' +
+        '<div class="timeline-text">' + (p.current ? '🔄 ' : '') + p.time + ' ' + p.text + '</div>' +
+      '</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+// ----- 站点查询 -----
+function renderStationList() {
+  var el = document.getElementById('stationList');
+  var html = '';
+  stations.forEach(function(s) {
+    html += '<div class="station-card">' +
+      '<div class="station-icon">🏢</div>' +
+      '<div style="flex:1">' +
+        '<div class="station-name">' + s.name + '</div>' +
+        '<div class="station-addr">' + s.addr + '</div>' +
+        '<div class="station-phone">📞 ' + s.phone + ' · ' + s.contact + '</div>' +
+      '</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function filterStations() {
+  var keyword = document.getElementById('stationSearch').value;
+  // 简化处理
+}
+
+// ----- 我的 -----
+function showDrvRegInfo() {
+  var d = currentDriver;
+  var html = '<div style="position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:1000;display:flex;align-items:center;justify-content:center" onclick="this.remove()">' +
+    '<div style="width:310px;background:#fff;border-radius:16px;overflow:hidden" onclick="event.stopPropagation()">' +
+      '<div style="background:linear-gradient(135deg,#16a34a,#15803d);padding:18px 16px;color:#fff;text-align:center">' +
+        '<div style="font-size:18px;font-weight:600">注册信息</div>' +
+      '</div>' +
+      '<div style="padding:16px 20px;font-size:13px;line-height:2.2;color:#333">' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">姓名</span><span style="font-weight:500">' + d.name + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">手机号</span><span style="font-weight:500">' + d.phone + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">身份证</span><span style="font-weight:500">' + d.idCard + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">车牌号</span><span style="font-weight:500;color:#16a34a">' + d.carNo + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">车辆类型</span><span style="font-weight:500">' + d.carType + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">所属站点</span><span style="font-weight:500">' + d.station + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">注册日期</span><span style="font-weight:500">' + d.regDate + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">账户状态</span><span style="font-weight:500;color:#16a34a">' + d.status + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f5f5f5;padding:4px 0"><span style="color:#888">开户银行</span><span style="font-weight:500">' + d.bankName + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;padding:4px 0"><span style="color:#888">银行卡号</span><span style="font-weight:500">' + d.bankNo + '</span></div>' +
+      '</div>' +
+      '<div style="padding:12px 20px 16px;text-align:center">' +
+        '<div onclick="this.closest(\'div[style*=fixed]\').remove()" style="background:#f5f5f5;color:#666;padding:10px;border-radius:20px;font-size:14px;cursor:pointer;display:inline-block;min-width:120px">关闭</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function callAdmin() {
+  alert('联系站点管理员\n电话：0539-5012345（李明）');
+}
+
+function drvLogout() {
+  if (confirm('确定要退出登录吗？')) {
+    alert('已退出登录');
+  }
+}
+
+// ===== 初始化 =====
+(function initDriverApp() {
+  renderDrvHqNotices();
+  renderDrvTodoReminders();
+})();
+</script>
+</body>
+</html>
